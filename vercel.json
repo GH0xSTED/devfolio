@@ -14,6 +14,7 @@
     { "source": "/", "has": [{ "type": "host", "value": "sandbox.j13.dev" }], "destination": "/sandbox.html" },
     { "source": "/", "destination": "/home.html" },
     { "source": "/slowdoku/(.*)", "destination": "https://slowdoku.vercel.app/$1" },
-    { "source": "/alarm-sim/(.*)", "destination": "https://alarm-sim.vercel.app/$1" }
+    { "source": "/alarm-sim/(.*)", "destination": "https://alarm-sim.vercel.app/$1" },
+    { "source": "/who-farted/(.*)", "destination": "https://who-farted-game.vercel.app/$1" }
   ]
 }

@@ -114,9 +114,9 @@ const clock = { value: 0 };
 
 /* ------------------------------------------------------------------ toys */
 const spot = TALL
-  ? { turtle: [-1.2, -1.5], slowSign: [-1.35, -3.5], board: [1.15, 2.7], alarmSign: [1.25, 0.65], castle: [1.55, -4.5], bucket: [-2.15, 4.7], ball: [2.35, -1.9], hide: [[-1.7, 1.6], [2.1, 5.1], [-0.2, 4.6], [1.2, -0.9], [-2.3, 0.3]] }
-  : { turtle: [-2.55, 0.5], slowSign: [-2.7, -1.45], board: [2.75, 0.55], alarmSign: [2.85, -1.4], castle: [0.05, -1.75], bucket: [-4.45, 1.55], ball: [4.55, 2.1], hide: [[0.15, 1.0], [-1.05, 2.35], [1.35, 2.3], [-4.5, -0.6], [4.75, 0.5]] };
-mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 1.2, 0.24], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
+  ? { turtle: [-1.2, -1.5], slowSign: [-1.35, -3.5], board: [1.15, 2.7], alarmSign: [1.25, 0.65], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], castle: [-1.85, 4.3], bucket: [-2.2, 2.75], ball: [0.95, 4.6], hide: [[-0.95, 1.55], [2.1, 5.1], [-0.3, 5.1], [1.2, -0.9], [-2.3, 0.3]] }
+  : { turtle: [-2.55, 0.5], slowSign: [-2.7, -1.45], board: [2.75, 0.55], alarmSign: [2.85, -1.4], fartSign: [0.07, -1.6], cushion: [0.0, -0.35], castle: [-4.5, -2.15], bucket: [-4.45, 1.55], ball: [4.55, 2.1], hide: [[0.1, 1.6], [-1.05, 2.35], [1.35, 2.3], [-4.5, -0.6], [4.75, 0.5]] };
+mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
 { const rake = (x0, z0, x1, z1, bend) => { for (let t = 0; t <= 1; t += 0.018) for (let k = -2; k <= 2; k++) dig(x0 + (x1 - x0) * t + k * 0.13, z0 + (z1 - z0) * t + Math.sin(t * 3.1) * bend + k * 0.05, 0.075, 0.022); };
@@ -165,6 +165,33 @@ function duck() {
   return g;
 }
 
+/** A whoopee cushion: one rubber skin, drawn as slices from the back of the bag to the lips of the neck. */
+const MOUTH = 1.62;
+function whoopee(turn) {
+  const g = new THREE.Group(), R = 0.9, ease = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const wide = (z) => { const bag = Math.sqrt(Math.max(0, R * R - z * z)), neck = 0.19 + 0.13 * ease(1.15, MOUTH, z); return z < 0.5 ? bag : bag + (Math.max(neck, bag) - bag) * ease(0.5, 0.86, z); };
+  const high = (z) => { const bag = 0.4 * Math.max(0, 1 - (z / R) ** 2) ** 0.55; return z < 0.4 ? bag : Math.max(bag, 0.085 * ease(0.4, 0.85, z)) + 0.03 * ease(1.25, MOUTH, z); };
+  const skin = (grow, flat, m) => {
+    const N = 90, M = 48, pos = [], uv = [], idx = [];
+    for (let i = 0; i <= N; i++) { const s = i / N, z = -R + (MOUTH + R) * (s < 0.3 ? s * s / 0.6 + s * 0.5 : s) * 1, w = Math.max(0.002, wide(z) + grow), h = flat ?? Math.max(0.002, high(z)); for (let j = 0; j < M; j++) { const a = j / M * 6.2832, c = Math.cos(a), n = Math.sin(a), x = w * c, y = h * Math.sign(n) * Math.abs(n) ** 1.15; pos.push(x, y, z + (flat && z < 0 ? -grow * (z / R) ** 2 : 0)); uv.push(x / 2 + 0.5, 0.5 - z / 2); } }
+    for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M; idx.push(a, b, a + M, b, b + M, a + M); }
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); q.setIndex(idx); q.computeVertexNormals(); return mesh(q, m);
+  };
+  const print = paint(1024, 1024, (c, w) => {
+    c.fillStyle = '#e8587f'; c.fillRect(0, 0, w, w); c.translate(w / 2, w / 2); c.rotate(turn); c.fillStyle = c.strokeStyle = '#8d1238'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.translate(0, 34); c.font = `800 216px ${FONT}`; c.fillText('WHOOPEE', 0, -104, 700); c.fillText('CUSHION', 0, 104, 700); c.lineWidth = 15; for (const y of [-240, 236]) { c.beginPath(); c.moveTo(-210, y); c.lineTo(210, y); c.stroke(); }
+  });
+  const rubber = (o) => new THREE.MeshPhysicalMaterial({ roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, side: THREE.DoubleSide, ...o });
+  g.add(skin(0, undefined, rubber({ map: print })), skin(0.06, 0.028, rubber({ color: '#cf3f68' }))); for (const m of g.children) m.position.y = 0.3; return g;
+}
+/** Green clouds that drift off the end of the cushion. */
+function gas(from) {
+  const ball = new THREE.SphereGeometry(1, 20, 14), puffs = Array.from({ length: small ? 9 : 14 }, () => { const m = new THREE.Mesh(ball, new THREE.MeshStandardMaterial({ color: '#a9cf2c', emissive: '#7fa318', emissiveIntensity: 0.35, roughness: 1, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.userData.age = 9; scene.add(m); return m; }), start = new THREE.Vector3(), way = new THREE.Vector3();
+  let next = 0;
+  return { blow() { const m = puffs[next++ % puffs.length], u = m.userData; from.updateMatrixWorld(); start.set(0, 0.3, MOUTH); from.localToWorld(start); way.set(0, 0.25, 1).transformDirection(from.matrixWorld); m.position.copy(start); u.age = 0; u.v = way.clone().multiplyScalar(0.9 + Math.random() * 0.5).add(new THREE.Vector3((Math.random() - 0.5) * 0.35, 0, (Math.random() - 0.5) * 0.35)); u.k = 0.75 + Math.random() * 0.5; m.visible = true; },
+    move(dt) { for (const m of puffs) { const u = m.userData; if (!m.visible) continue; u.age += dt; if (u.age > 1.9) { m.visible = false; continue; } u.v.multiplyScalar(Math.exp(-dt * 1.7)); u.v.y += dt * 0.55; m.position.addScaledVector(u.v, dt); m.scale.setScalar(u.k * (0.07 + 0.29 * (1 - Math.exp(-u.age * 1.8)))); m.material.opacity = 0.62 * Math.min(1, u.age * 12) * (1 - u.age / 1.9); } } };
+}
+
 const hidden = [], beat = [];
 async function build() {
   await Promise.all([document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]).catch(() => {});
@@ -172,15 +199,23 @@ async function build() {
   const lw = Math.min(long * 0.62, 5.4), lettering = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 220 / 2048), new THREE.MeshStandardMaterial({ map: name, transparent: true, roughness: 0.8, emissive: '#fff4dc', emissiveMap: name, emissiveIntensity: 0.28 })); lettering.position.set(0, RIM - 0.4, D / 2 + T + 0.004); lettering.receiveShadow = true; scene.add(lettering);
 
   const [turtle, castle, bucket, ball, chest, star, clam, crab] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab'].map(toy));
-  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; await logo.decode().catch(() => {});
+  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; await Promise.all([logo.decode(), who.decode()]).catch(() => {});
   const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.12 : 1.12, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
   const s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a');
   const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04);
-  put(castle, spot.castle, 1.75, 0.06, -0.12).traverse((o) => { if (o.isMesh && o.material.color.getHex() === new THREE.Color('#EFC77E').getHex()) o.material.color.set('#d9b078'); });
+  const s3 = sign(spot.fartSign, (c, w, h) => { const k = Math.min(w * 0.88 / who.width, h * 0.74 / who.height); c.drawImage(who, (w - who.width * k) / 2, (h - who.height * k) / 2, who.width * k, who.height * k); }, 0.02, '#4a3460', '#1c1227');
+  const turn = 0.75, bag = whoopee(turn), cushion = put(bag, spot.cushion, 0.92, 0.1, turn), cloud = gas(bag), farter = { el: document.getElementById('go-farted'), parts: [cushion, s3], move: cushion };
+  let rest = 2.5, toot = 0, due = 0; // now and then it lets one go by itself
+  beat.push((s, dt) => {
+    if (calm) return; rest -= dt; if (toot <= 0 && (farter.on ? rest < 5.6 : rest < 0)) { toot = farter.on ? 0.9 : 0.4; rest = 6.5; }
+    const go = toot > 0; toot -= dt; due -= dt; if (go && due <= 0) { due = 0.07; cloud.blow(); } cloud.move(dt);
+    const press = (bag.userData.press = (bag.userData.press ?? 0) + ((go ? 1 : 0) - (bag.userData.press ?? 0)) * Math.min(1, dt * 10)), shake = go ? Math.sin(s * 95) * 0.03 : 0; bag.scale.set(0.92 * (1 + press * 0.06 + shake), 0.92 * (1 - press * 0.42 - shake), 0.92 * (1 + press * 0.04)); bag.rotation.y = shake * 0.6;
+  });
+  put(castle, spot.castle, 1.3, 0.05, TALL ? -0.12 : 0.25).traverse((o) => { if (o.isMesh && o.material.color.getHex() === new THREE.Color('#EFC77E').getHex()) o.material.color.set('#d9b078'); });
   put(bucket, spot.bucket, 1.35, 0.07, 0.5); const bl = put(ball, spot.ball, 0.85, 0.08, 0.4);
   beat.push((s) => { const on = calm ? 0.6 : (s % 1.5) < 0.75 ? 1 : 0; a.userData.lamp.material.emissiveIntensity = 0.15 + on * 3.2; a.userData.glow.intensity = on * 5; });
 
-  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b });
+  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter);
   for (const l of links) { l.y = l.move.position.y; l.hop = 0; for (const e of ['pointerenter', 'focus']) l.el.addEventListener(e, () => { l.on = true; }); for (const e of ['pointerleave', 'blur']) l.el.addEventListener(e, () => { l.on = false; }); }
 
   [[duck(), 0.72, 'a rubber duck'], [star, 0.62, 'a starfish'], [crab, 0.24, 'a crab'], [chest, 0.95, 'a treasure chest'], [clam, 0.6, 'a clam with a pearl']].forEach(([o, k, label], i) => {
@@ -236,7 +271,7 @@ function uncover(dt) {
 let last = performance.now(), seconds = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; seconds += dt; if (!calm) clock.value = seconds;
-  slump(dt); uncover(dt); for (const f of beat) f(seconds);
+  slump(dt); uncover(dt); for (const f of beat) f(seconds, dt);
   for (const l of links) { l.hop += ((l.on ? 1 : 0) - l.hop) * Math.min(1, dt * 9); l.move.position.y = l.y + l.hop * (0.12 + (calm ? 0 : Math.sin(seconds * 7) * 0.03)); }
   if (!calm) { drift.lerp(want, Math.min(1, dt * 2.5)); place(drift.x * 0.9, -drift.y * 0.5); sun.position.x = -13 + Math.sin(seconds * 0.5) * 0.12; }
   renderer.render(scene, camera);
