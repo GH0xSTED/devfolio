@@ -114,9 +114,9 @@ const clock = { value: 0 };
 
 /* ------------------------------------------------------------------ toys */
 const spot = TALL
-  ? { turtle: [-1.2, -1.5], slowSign: [-1.35, -3.5], board: [1.15, 2.7], alarmSign: [1.25, 0.65], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], castle: [-1.85, 4.3], bucket: [-2.2, 2.75], ball: [0.95, 4.6], hide: [[-0.95, 1.55], [2.1, 5.1], [-0.3, 5.1], [1.2, -0.9], [-2.3, 0.3]] }
-  : { turtle: [-2.55, 0.5], slowSign: [-2.7, -1.45], board: [2.75, 0.55], alarmSign: [2.85, -1.4], fartSign: [0.07, -1.6], cushion: [0.0, -0.35], castle: [-4.5, -2.15], bucket: [-4.45, 1.55], ball: [4.55, 2.1], hide: [[0.1, 1.6], [-1.05, 2.35], [1.35, 2.3], [-4.5, -0.6], [4.75, 0.5]] };
-mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
+  ? { turtle: [-1.3, -2.1], slowSign: [-1.4, -4.0], board: [1.6, 2.75], alarmSign: [1.6, 0.85], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], wagon: [-1.6, 2.35], fitSign: [-1.5, 0.75], castle: [-0.95, 4.6], bucket: [-2.4, 4.0], ball: [1.45, 4.65], hide: [[0.2, 3.95], [1.75, 5.5], [0.45, 5.3], [2.55, 4.4], [-2.35, 5.0]] }
+  : { turtle: [-3.15, 0.45], slowSign: [-3.1, -1.5], board: [3.75, 0.5], alarmSign: [3.45, -1.45], fartSign: [-0.93, -1.6], cushion: [-1.05, -0.4], wagon: [1.4, 0.3], fitSign: [1.25, -1.55], castle: [-4.6, -2.2], bucket: [-4.55, 1.75], ball: [4.6, 2.3], hide: [[-1.0, 1.75], [-2.4, 2.45], [2.6, 2.3], [-4.6, -0.5], [0.75, 2.2]] };
+mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
 { const rake = (x0, z0, x1, z1, bend) => { for (let t = 0; t <= 1; t += 0.018) for (let k = -2; k <= 2; k++) dig(x0 + (x1 - x0) * t + k * 0.13, z0 + (z1 - z0) * t + Math.sin(t * 3.1) * bend + k * 0.05, 0.075, 0.022); };
@@ -192,6 +192,32 @@ function gas(from) {
     move(dt) { for (const m of puffs) { const u = m.userData; if (!m.visible) continue; u.age += dt; if (u.age > 1.9) { m.visible = false; continue; } u.v.multiplyScalar(Math.exp(-dt * 1.7)); u.v.y += dt * 0.55; m.position.addScaledVector(u.v, dt); m.scale.setScalar(u.k * (0.07 + 0.29 * (1 - Math.exp(-u.age * 1.8)))); m.material.opacity = 0.62 * Math.min(1, u.age * 12) * (1 - u.age / 1.9); } } };
 }
 
+/** Gary's wagon from It'll Fit, lid up, packed by someone sure of themselves. Drives towards +x. */
+function wagon() {
+  const g = new THREE.Group(), body = new THREE.Group(), std = mats.std, paintwork = new THREE.MeshPhysicalMaterial({ color: '#ee5d1c', roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3 }), glass = new THREE.MeshPhysicalMaterial({ color: '#a9dcec', roughness: 0.12, clearcoat: 1 }), lining = std('#4a3f63', 0.9), timber = plank(41), add = (...m) => body.add(...m);
+  add(block(2.4, 0.3, 1.0, paintwork, 0, 0.4, 0, 0.08), block(2.32, 0.13, 1.04, timber, 0, 0.37, 0, 0.03), block(1.2, 0.06, 0.9, lining, -0.55, 0.56, 0));
+  for (const s of [-1, 1]) add(block(1.24, 0.34, 0.07, paintwork, -0.56, 0.7, s * 0.465, 0.03)); add(block(0.07, 0.34, 1.0, paintwork, -1.155, 0.7, 0, 0.03));
+  add(block(0.86, 0.62, 0.98, paintwork, 0.45, 0.83, 0, 0.12), block(0.42, 0.2, 0.94, paintwork, 0.98, 0.6, 0, 0.08), block(0.9, 0.3, 0.76, glass, 0.45, 0.93, 0, 0.05));
+  for (const x of [0.25, 0.64]) add(block(0.33, 0.29, 1.0, glass, x, 0.93, 0, 0.05));
+  add(block(0.06, 0.98, 0.94, paintwork, 0.0, 1.5, 0, 0.03)); // the lid
+  for (const x of [-1.22, 1.22]) add(block(0.08, 0.1, 0.98, mats.tin, x, 0.32, 0, 0.04)); for (const s of [-1, 1]) { const l = drum(0.075, 0.04, std('#fff3c4', 0.2), 1.2, 0.52, s * 0.33, 20); l.rotation.z = Math.PI / 2; add(l, block(0.04, 0.16, 0.08, std('#c4202c', 0.3), -1.195, 0.62, s * 0.42)); }
+  for (const x of [-0.72, 0.74]) for (const s of [-1, 1]) for (const [r, h, m, z] of [[0.25, 0.16, std('#2b2733', 0.8), 0.47], [0.14, 0.17, mats.tin, 0.475], [0.05, 0.185, std('#d6333f', 0.4), 0.48]]) { const w = drum(r, h, m, x, 0.25, s * z, 36); w.rotation.x = Math.PI / 2; g.add(w); }
+  const ball = (r, m, x, y, z, a = 1, b = 1, c = 1) => { const o = mesh(new THREE.SphereGeometry(r, 28, 18), m, x, y, z); o.scale.set(a, b, c); return o; }, load = [];
+  const pack = (parts, x, y, z, turn, tilt = 0, k = 1) => { const o = new THREE.Group(); o.add(...parts); o.position.set(x, y, z); o.rotation.set(0, turn, tilt); o.scale.setScalar(k); o.userData.y = y; load.push(o); body.add(o); };
+  const fur = std('#a5662f', 0.95), pale = std('#ecc994', 0.95), ink = std('#17120f', 0.25), red = std('#d6262f', 0.5);
+  const bear = [ball(0.24, fur, 0, 0.22, 0), ball(0.17, pale, 0, 0.21, 0.1), ball(0.2, fur, 0, 0.56, 0.02), ball(0.1, pale, 0, 0.51, 0.17), ball(0.03, ink, 0, 0.545, 0.265), ball(0.06, red, -0.06, 0.385, 0.18), ball(0.06, red, 0.06, 0.385, 0.18)];
+  for (const s of [-1, 1]) bear.push(ball(0.075, fur, s * 0.15, 0.72, 0), ball(0.09, fur, s * 0.25, 0.36, 0.08, 1.5, 0.8, 0.9), ball(0.11, fur, s * 0.17, 0.09, 0.2, 0.9, 0.9, 1.5), ball(0.026, ink, s * 0.075, 0.6, 0.195));
+  const teal = std('#1f9c97', 0.5), strap = std('#f0b429', 0.6);
+  pack([block(0.62, 0.42, 0.3, teal, 0, 0.21, 0, 0.06), block(0.07, 0.44, 0.32, strap, -0.17, 0.21, 0), block(0.07, 0.44, 0.32, strap, 0.17, 0.21, 0), block(0.2, 0.05, 0.05, std('#2b2733', 0.6), 0, 0.46, 0)], -0.72, 0.59, 0.24, 0.06);
+  pack([block(0.5, 0.5, 0.42, std('#c9995c', 0.85), 0, 0.25, 0, 0.02), block(0.51, 0.51, 0.08, std('#e8d3a4', 0.6), 0, 0.25, 0, 0.02)], -0.78, 0.59, -0.2, -0.05);
+  pack(bear, -0.27, 0.62, 0.2, 0.15, 0, 1.0); pack([duck()], -0.74, 1.05, 0.14, 0.7, 0.08, 0.72);
+  const outline = new THREE.Shape(); outline.moveTo(-0.95, 0); outline.bezierCurveTo(-0.7, 0.23, 0.5, 0.23, 0.95, 0); outline.bezierCurveTo(0.5, -0.23, -0.7, -0.23, -0.95, 0);
+  const flat = (from, to) => { const s = new THREE.Shape(); s.moveTo(from, -0.15); s.lineTo(to, -0.15); s.lineTo(to + 0.12, 0.15); s.lineTo(from + 0.12, 0.15); s.closePath(); return mesh(new THREE.ExtrudeGeometry(s, { depth: 0.004, bevelEnabled: false }), std('#fff6e2', 0.4), 0, 0, 0.056); };
+  const board = new THREE.Group(); board.add(mesh(new THREE.ExtrudeGeometry(outline, { depth: 0.03, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 24 }), std('#ff5d8f', 0.35)), flat(-0.35, -0.2), flat(-0.1, -0.04)); board.rotation.x = -0.35;
+  pack([board], -0.42, 1.18, -0.3, 0, 1.2, 0.92);
+  g.add(body); g.userData = { body, load }; return g;
+}
+
 const hidden = [], beat = [];
 async function build() {
   await Promise.all([document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]).catch(() => {});
@@ -199,11 +225,19 @@ async function build() {
   const lw = Math.min(long * 0.62, 5.4), lettering = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 220 / 2048), new THREE.MeshStandardMaterial({ map: name, transparent: true, roughness: 0.8, emissive: '#fff4dc', emissiveMap: name, emissiveIntensity: 0.28 })); lettering.position.set(0, RIM - 0.4, D / 2 + T + 0.004); lettering.receiveShadow = true; scene.add(lettering);
 
   const [turtle, castle, bucket, ball, chest, star, clam, crab] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab'].map(toy));
-  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; await Promise.all([logo.decode(), who.decode()]).catch(() => {});
-  const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.12 : 1.12, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
-  const s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a');
-  const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04);
-  const s3 = sign(spot.fartSign, (c, w, h) => { const k = Math.min(w * 0.88 / who.width, h * 0.74 / who.height); c.drawImage(who, (w - who.width * k) / 2, (h - who.height * k) / 2, who.width * k, who.height * k); }, 0.02, '#4a3460', '#1c1227');
+  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode()]).catch(() => {});
+  const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.0 : 0.96, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
+  const wide = TALL ? 2.5 : 2.08, s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a', wide);
+  const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04, undefined, undefined, wide);
+  const s3 = sign(spot.fartSign, (c, w, h) => { const k = Math.min(w * 0.88 / who.width, h * 0.74 / who.height); c.drawImage(who, (w - who.width * k) / 2, (h - who.height * k) / 2, who.width * k, who.height * k); }, 0.02, '#4a3460', '#1c1227', wide);
+  const s4 = sign(spot.fitSign, (c, w, h) => { const k = Math.min(w * 0.88 / fit.width, h * 0.84 / fit.height); c.drawImage(fit, (w - fit.width * k) / 2, (h - fit.height * k) / 2, fit.width * k, fit.height * k); }, -0.025, '#e8702a', '#8a3410', wide);
+  const car = wagon(), ride = put(car, spot.wagon, 0.84, 0.06, TALL ? -0.22 : -0.16), driver = { el: document.getElementById('go-fit'), parts: [ride, s4], move: ride };
+  let bump = 9, wait = 4.2; // every few seconds it hits a bump, and the luggage goes up
+  beat.push((s, dt) => {
+    if (calm) return; bump += dt; wait -= dt; if (wait < 0 || (driver.on && bump > 0.75)) { bump = 0; wait = 7; }
+    const t = Math.min(1, bump / 0.6), up = Math.sin(t * Math.PI) * (1 - t * 0.3), u = car.userData; u.body.position.y = up * 0.07; u.body.rotation.z = Math.sin(t * Math.PI * 2) * 0.045;
+    u.load.forEach((o, i) => { const q = Math.max(0, Math.min(1, (bump - 0.05 - i * 0.025) / 0.62)); o.position.y = o.userData.y + Math.sin(q * Math.PI) * (0.1 + (i % 3) * 0.05); });
+  });
   const turn = 0.75, bag = whoopee(turn), cushion = put(bag, spot.cushion, 0.92, 0.1, turn), cloud = gas(bag), farter = { el: document.getElementById('go-farted'), parts: [cushion, s3], move: cushion };
   let rest = 2.5, toot = 0, due = 0; // now and then it lets one go by itself
   beat.push((s, dt) => {
@@ -215,7 +249,7 @@ async function build() {
   put(bucket, spot.bucket, 1.35, 0.07, 0.5); const bl = put(ball, spot.ball, 0.85, 0.08, 0.4);
   beat.push((s) => { const on = calm ? 0.6 : (s % 1.5) < 0.75 ? 1 : 0; a.userData.lamp.material.emissiveIntensity = 0.15 + on * 3.2; a.userData.glow.intensity = on * 5; });
 
-  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter);
+  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver);
   for (const l of links) { l.y = l.move.position.y; l.hop = 0; for (const e of ['pointerenter', 'focus']) l.el.addEventListener(e, () => { l.on = true; }); for (const e of ['pointerleave', 'blur']) l.el.addEventListener(e, () => { l.on = false; }); }
 
   [[duck(), 0.72, 'a rubber duck'], [star, 0.62, 'a starfish'], [crab, 0.24, 'a crab'], [chest, 0.95, 'a treasure chest'], [clam, 0.6, 'a clam with a pearl']].forEach(([o, k, label], i) => {
