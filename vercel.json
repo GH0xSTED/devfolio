@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/games/", "destination": "/sandbox/", "permanent": false },
+    { "source": "/alarm-simulator/", "destination": "/alarm-sim/", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/", "has": [{ "type": "host", "value": "sandbox.j13.dev" }], "destination": "/sandbox.html" },
+    { "source": "/", "destination": "/home.html" },
+    { "source": "/sandbox/", "destination": "/sandbox.html" },
+    { "source": "/slowdoku/(.*)", "destination": "https://slowdoku.vercel.app/$1" },
+    { "source": "/alarm-sim/(.*)", "destination": "https://alarm-sim.vercel.app/$1" }
+  ]
+}
