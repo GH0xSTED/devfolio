@@ -13,7 +13,7 @@ Pushing to `main` publishes to [j13.dev](https://www.j13.dev) and [sandbox.j13.d
 | `public/sandbox.html`, `src/sandbox.js` | sandbox.j13.dev: sand you can dig, with the games as toys |
 | `src/lib.js` | Lighting, wood, and small electronic parts used by both |
 | `public/style.css` | All styles |
-| `public/models` | Toys, made from Slowdoku's Blender art by `tools/export-toys.py` |
+| `public/models` | Toys, made from Slowdoku's Blender art by `tools/export-toys.py`. The cat comes from `tools/export-cat.mjs` in Sunspot |
 | `vercel.json` | Which address shows which page, and each game's direct link |
 
 ## Add a game

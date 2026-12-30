@@ -16,6 +16,7 @@
     { "source": "/slowdoku/(.*)", "destination": "https://slowdoku.vercel.app/$1" },
     { "source": "/alarm-sim/(.*)", "destination": "https://alarm-sim.vercel.app/$1" },
     { "source": "/who-farted/(.*)", "destination": "https://who-farted-game.vercel.app/$1" },
-    { "source": "/it-will-fit/(.*)", "destination": "https://it-will-fit.vercel.app/$1" }
+    { "source": "/it-will-fit/(.*)", "destination": "https://it-will-fit.vercel.app/$1" },
+    { "source": "/sunspot/(.*)", "destination": "https://sunspot-game.vercel.app/$1" }
   ]
 }

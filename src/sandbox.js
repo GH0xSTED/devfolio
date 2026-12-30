@@ -5,7 +5,7 @@ import { makeRenderer, reflections, wood, paint, random, block, drum, mesh, resi
 
 const canvas = document.getElementById('scene'), say = document.getElementById('found');
 const TALL = innerWidth / innerHeight < 0.85;
-const W = TALL ? 6.3 : 10.8, D = TALL ? 12.4 : 6.4; // inside of the box
+const W = TALL ? 6.3 : 12.6, D = TALL ? 12.4 : 6.4; // inside of the box
 const RIM = 0.42;
 
 /* ------------------------------------------------------------------ sand */
@@ -114,13 +114,13 @@ const clock = { value: 0 };
 
 /* ------------------------------------------------------------------ toys */
 const spot = TALL
-  ? { turtle: [-1.3, -2.1], slowSign: [-1.4, -4.0], board: [1.6, 2.75], alarmSign: [1.6, 0.85], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], wagon: [-1.6, 2.35], fitSign: [-1.5, 0.75], castle: [-0.95, 4.6], bucket: [-2.4, 4.0], ball: [1.45, 4.65], hide: [[0.2, 3.95], [1.75, 5.5], [0.45, 5.3], [2.55, 4.4], [-2.35, 5.0]] }
-  : { turtle: [-3.15, 0.45], slowSign: [-3.1, -1.5], board: [3.75, 0.5], alarmSign: [3.45, -1.45], fartSign: [-0.93, -1.6], cushion: [-1.05, -0.4], wagon: [1.4, 0.3], fitSign: [1.25, -1.55], castle: [-4.6, -2.2], bucket: [-4.55, 1.75], ball: [4.6, 2.3], hide: [[-1.0, 1.75], [-2.4, 2.45], [2.6, 2.3], [-4.6, -0.5], [0.75, 2.2]] };
-mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
+  ? { turtle: [-1.3, -2.45], slowSign: [-1.4, -4.3], board: [1.6, 2.75], alarmSign: [1.6, 0.85], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], wagon: [-1.6, 1.8], fitSign: [-1.5, 0.15], cat: [-1.5, 5.25], sunSign: [-1.5, 3.95], castle: [0.1, -5.3], bucket: [-2.35, -5.45], ball: [2.4, -5.4], hide: [[0.5, 4.0], [0.55, 5.4], [1.55, 4.7], [2.55, 5.45], [2.55, 3.95]] }
+  : { turtle: [-4.4, 0.45], slowSign: [-4.35, -1.5], board: [4.8, 0.5], alarmSign: [4.55, -1.45], fartSign: [-2.13, -1.6], cushion: [-2.3, -0.4], wagon: [2.4, 0.3], fitSign: [2.3, -1.55], cat: [0.1, 0.35], sunSign: [0.08, -1.55], castle: [-5.4, -2.35], bucket: [-5.35, 1.95], ball: [5.5, 2.3], hide: [[-2.0, 1.85], [-3.6, 2.4], [3.5, 2.3], [1.6, 2.35], [-0.2, 2.3]] };
+mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.cat, 0.95, 0.1], [...spot.sunSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
 { const rake = (x0, z0, x1, z1, bend) => { for (let t = 0; t <= 1; t += 0.018) for (let k = -2; k <= 2; k++) dig(x0 + (x1 - x0) * t + k * 0.13, z0 + (z1 - z0) * t + Math.sin(t * 3.1) * bend + k * 0.05, 0.075, 0.022); };
-  if (TALL) rake(-2.4, 0.9, 0.3, 0.5, 0.3); else { rake(-0.9, 1.75, 1.5, 0.1, 0.25); rake(3.6, 2.5, 4.9, 0.9, -0.2); }
+  if (TALL) rake(-2.4, 0.9, 0.3, 0.5, 0.3); else { rake(-1.2, 2.0, 1.3, 1.5, 0.25); rake(4.4, 2.6, 5.7, 1.0, -0.2); }
   active.time = 0.3; for (let i = 0; i < 8; i++) slump(0.04); upload(); }
 
 const links = [], loader = new GLTFLoader();
@@ -224,13 +224,16 @@ async function build() {
   const name = paint(2048, 220, (c, w, h) => { c.font = `800 190px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '34px'; c.fillStyle = '#fff4dc'; c.fillText('SANDBOX', w / 2 + 17, h / 2 + 8); const r = random(4); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 1500; i++) { c.globalAlpha = r() * 0.7; c.fillRect(r() * w, r() * h, 4 + r() * 60, 1 + r() * 1.6); } });
   const lw = Math.min(long * 0.62, 5.4), lettering = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 220 / 2048), new THREE.MeshStandardMaterial({ map: name, transparent: true, roughness: 0.8, emissive: '#fff4dc', emissiveMap: name, emissiveIntensity: 0.28 })); lettering.position.set(0, RIM - 0.4, D / 2 + T + 0.004); lettering.receiveShadow = true; scene.add(lettering);
 
-  const [turtle, castle, bucket, ball, chest, star, clam, crab] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab'].map(toy));
-  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode()]).catch(() => {});
+  const [turtle, castle, bucket, ball, chest, star, clam, crab, cat] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab', 'cat'].map(toy));
+  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; const sol = new Image(); sol.src = '/img/sunspot-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode(), sol.decode()]).catch(() => {});
   const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.0 : 0.96, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
   const wide = TALL ? 2.5 : 2.08, s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a', wide);
   const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04, undefined, undefined, wide);
   const s3 = sign(spot.fartSign, (c, w, h) => { const k = Math.min(w * 0.88 / who.width, h * 0.74 / who.height); c.drawImage(who, (w - who.width * k) / 2, (h - who.height * k) / 2, who.width * k, who.height * k); }, 0.02, '#4a3460', '#1c1227', wide);
   const s4 = sign(spot.fitSign, (c, w, h) => { const k = Math.min(w * 0.88 / fit.width, h * 0.84 / fit.height); c.drawImage(fit, (w - fit.width * k) / 2, (h - fit.height * k) / 2, fit.width * k, fit.height * k); }, -0.025, '#e8702a', '#8a3410', wide);
+  const s5 = sign(spot.sunSign, (c, w, h) => { const k = Math.min(w * 0.88 / sol.width, h * 0.86 / sol.height); c.drawImage(sol, (w - sol.width * k) / 2, (h - sol.height * k) / 2, sol.width * k, sol.height * k); }, 0.03, '#58b4e8', '#1f6ea6', wide);
+  const nap = put(cat, spot.cat, 1.65, 0.05, 0.08), sleeper = { el: document.getElementById('go-sunspot'), parts: [nap, s5], move: nap }, wag = cat.getObjectByName('tail');
+  beat.push((s) => { if (calm) return; const b = Math.sin(s * 1.6) * 0.022; cat.scale.set(1.65 * (1 - b * 0.4), 1.65 * (1 + b), 1.65); if (wag) wag.rotation.y = Math.sin(s * (sleeper.on ? 5 : 1.3)) * (sleeper.on ? 0.3 : 0.14); }); // fast asleep; the tail isn't
   const car = wagon(), ride = put(car, spot.wagon, 0.84, 0.06, TALL ? -0.22 : -0.16), driver = { el: document.getElementById('go-fit'), parts: [ride, s4], move: ride };
   let bump = 9, wait = 4.2; // every few seconds it hits a bump, and the luggage goes up
   beat.push((s, dt) => {
@@ -249,7 +252,7 @@ async function build() {
   put(bucket, spot.bucket, 1.35, 0.07, 0.5); const bl = put(ball, spot.ball, 0.85, 0.08, 0.4);
   beat.push((s) => { const on = calm ? 0.6 : (s % 1.5) < 0.75 ? 1 : 0; a.userData.lamp.material.emissiveIntensity = 0.15 + on * 3.2; a.userData.glow.intensity = on * 5; });
 
-  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver);
+  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver, sleeper);
   for (const l of links) { l.y = l.move.position.y; l.hop = 0; for (const e of ['pointerenter', 'focus']) l.el.addEventListener(e, () => { l.on = true; }); for (const e of ['pointerleave', 'blur']) l.el.addEventListener(e, () => { l.on = false; }); }
 
   [[duck(), 0.72, 'a rubber duck'], [star, 0.62, 'a starfish'], [crab, 0.24, 'a crab'], [chest, 0.95, 'a treasure chest'], [clam, 0.6, 'a clam with a pearl']].forEach(([o, k, label], i) => {
