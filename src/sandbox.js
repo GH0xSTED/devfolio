@@ -114,8 +114,8 @@ const clock = { value: 0 };
 
 /* ------------------------------------------------------------------ toys */
 const spot = TALL
-  ? { turtle: [-1.2, -1.5], slowSign: [-1.35, -3.5], board: [1.15, 2.7], alarmSign: [1.25, 0.65], castle: [1.55, -4.5], bucket: [-2.15, 4.7], ball: [2.35, -1.9], hide: [[-1.7, 1.6], [2.1, 5.1], [-0.2, 4.6], [1.2, -0.9], [-2.3, -5.1]] }
-  : { turtle: [-2.55, 0.5], slowSign: [-2.7, -1.45], board: [2.75, 0.55], alarmSign: [2.85, -1.4], castle: [0.05, -1.75], bucket: [-4.45, 1.55], ball: [4.55, 2.1], hide: [[0.15, 1.0], [-1.05, 2.35], [1.35, 2.3], [-4.5, -0.6], [4.6, -0.5]] };
+  ? { turtle: [-1.2, -1.5], slowSign: [-1.35, -3.5], board: [1.15, 2.7], alarmSign: [1.25, 0.65], castle: [1.55, -4.5], bucket: [-2.15, 4.7], ball: [2.35, -1.9], hide: [[-1.7, 1.6], [2.1, 5.1], [-0.2, 4.6], [1.2, -0.9], [-2.3, 0.3]] }
+  : { turtle: [-2.55, 0.5], slowSign: [-2.7, -1.45], board: [2.75, 0.55], alarmSign: [2.85, -1.4], castle: [0.05, -1.75], bucket: [-4.45, 1.55], ball: [4.55, 2.1], hide: [[0.15, 1.0], [-1.05, 2.35], [1.35, 2.3], [-4.5, -0.6], [4.75, 0.5]] };
 mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 1.2, 0.24], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
@@ -225,9 +225,10 @@ document.getElementById('smooth').addEventListener('click', () => {
   smooth(); upload(); for (const h of hidden) { h.t = -1; h.g.visible = h === hidden[0]; h.g.position.y = h === hidden[0] ? at(...h.p) - h.tall * 0.56 : -0.16 - h.tall; } say.textContent = HINT;
 });
 const HINT = say.textContent;
+const NEAR = [[0, 0], ...Array.from({ length: 10 }, (_, i) => [Math.cos(i * 0.628) * 0.4, Math.sin(i * 0.628) * 0.4])]; // digging close by counts
 function uncover(dt) {
   for (const h of hidden) {
-    if (h.t < 0) { if (at(...h.p) > h.top) continue; h.t = 0; h.from = h.g.position.y; h.g.visible = true; h.rest = Math.max(-0.2, at(...h.p)) - 0.04; const n = hidden.filter((x) => x.t >= 0).length; say.textContent = n === hidden.length ? `You found ${h.label}. That's all five!` : `You found ${h.label}. ${hidden.length - n} still buried.`; }
+    if (h.t < 0) { if (NEAR.every(([a, b]) => at(h.p[0] + a, h.p[1] + b) > h.top)) continue; h.t = 0; h.from = h.g.position.y; h.g.visible = true; h.rest = Math.max(-0.25, at(...h.p)) - 0.04; const n = hidden.filter((x) => x.t >= 0).length; say.textContent = n === hidden.length ? `You found ${h.label}. That's all five!` : `You found ${h.label}. ${hidden.length - n} still buried.`; }
     if (h.t < 1) { h.t = Math.min(1, h.t + dt * 1.7); const t = h.t, s = 1 + 1.9 * (t - 1) ** 3 + 0.9 * (t - 1) ** 2; h.g.position.y = h.from + (h.rest - h.from) * s; h.g.rotation.z = Math.sin(t * 14) * 0.13 * (1 - t); }
   }
 }
