@@ -17,9 +17,9 @@ Pushing to `main` publishes to [j13.dev](https://www.j13.dev) and [sandbox.j13.d
 | `vercel.json` | Which address shows which page, and each game's direct link |
 
 ## Add a game
-Each game has a link at `j13.dev/<name>/`. Alarm Simulator is its own Vercel project shown at that address (a rewrite), so it must load its files by relative path. Slowdoku forwards to its public Claude artifact (a redirect), so changes there are live at once.
+Each game is its own Vercel project, shown at `j13.dev/<name>/`. The game must load its files by relative path. Publishing the game's own project updates it here too.
 
-1. In `vercel.json`, copy the `/alarm-sim/(.*)` rewrite or the `/slowdoku/(.*)` redirect and change both addresses.
+1. In `vercel.json`, copy the `/slowdoku/(.*)` rewrite and change both addresses.
 2. In `public/sandbox.html`, copy a `.toy` link and give it a new id.
 3. In `src/sandbox.js`, add places for the toy and its sign to both layouts in `spot`, then build them and add them to `links` in `build()`.
 
