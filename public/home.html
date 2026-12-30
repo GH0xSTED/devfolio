@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J13 · Jason Levy, games, apps and websites</title>
 <meta name="description" content="Games, apps and websites by Jason Levy in Los Angeles.">
-<meta name="theme-color" content="#9c1c20">
+<meta name="theme-color" content="#050b09">
 <meta property="og:title" content="J13 · Jason Levy">
 <meta property="og:description" content="Games, apps and websites by Jason Levy in Los Angeles.">
 <meta property="og:image" content="https://www.j13.dev/img/og.jpg">
@@ -14,73 +14,67 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<header class="top wrap">
-  <a class="mark" href="/" aria-current="page">J13</a>
-  <nav><a href="/sandbox/">Sandbox</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
+<body class="home">
+<canvas id="scene" aria-hidden="true"></canvas>
+<header class="top">
+  <a class="mark" href="#top">J13</a>
+  <nav><a href="https://sandbox.j13.dev/">Sandbox</a><a href="#work">Work</a><a href="#contact">Contact</a></nav>
 </header>
-
 <main>
-  <section class="hero wrap">
-    <h1>Jason Levy makes games, apps and websites.</h1>
-    <p class="lede">On a circuit board, J13 is the name of a connector. This one has 13 pins, enough for a full octave. Go ahead and play it.</p>
-  </section>
-
-  <section class="board wrap" aria-label="Playable connector">
-    <div class="connector">
-      <span class="ref" aria-hidden="true">J13</span>
-      <div class="housing" id="pins"></div>
+  <section class="stop first" id="top" data-stop>
+    <div class="copy">
+      <h1>Jason Levy builds games, apps and websites.</h1>
+      <p>J13 is what a circuit board calls its thirteenth connector. This one has 13 pins, a full octave. Play it.</p>
     </div>
-    <svg id="traces" aria-hidden="true"></svg>
-    <div class="pair">
-      <a class="tile lagoon" href="/slowdoku/">
-        <span class="art"><img class="logo" src="/img/slowdoku-logo.webp" width="900" height="128" alt=""><img class="turtle" src="/img/turtle.webp" width="554" height="318" alt=""></span>
-        <span class="label"><b>Slowdoku</b> Find the hidden turtles. No timer.</span><i class="led" aria-hidden="true"></i>
-      </a>
-      <a class="tile" href="/alarm-sim/">
-        <span class="art"><img class="fill" src="/img/alarm.webp" width="1440" height="810" alt=""></span>
-        <span class="label"><b>Alarm Simulator</b> Solder at a repair shop, in VR or on a screen.</span><i class="led" aria-hidden="true"></i>
-      </a>
-    </div>
-    <p class="more"><a href="/sandbox/">Playtest them in the sandbox</a></p>
+    <div id="pins" role="group" aria-label="Playable connector pins"></div>
   </section>
-
-  <section class="work wrap" id="work">
-    <h2>Recent work</h2>
-    <ul>
-      <li>
-        <a class="shot" href="https://www.getcleanset.com" tabindex="-1" aria-hidden="true"><img src="/img/cleanset.webp" width="960" height="600" alt="" loading="lazy"></a>
-        <div><h3><a href="https://www.getcleanset.com">Clean Set</a></h3>
-        <p>A workout and nutrition tracker. It works out your next weight from the sets you logged, and the coaches talk back.</p>
-        <p class="links"><a href="https://www.cleanset.app">Open the app</a></p></div>
-      </li>
-      <li>
-        <a class="shot" href="https://www.hyperghost.cc" tabindex="-1" aria-hidden="true"><img src="/img/hyperghost.webp" width="960" height="600" alt="" loading="lazy"></a>
-        <div><h3><a href="https://www.hyperghost.cc">HYPERGHOST</a></h3>
-        <p>My Los Angeles studio for film, AI and digital content. Move your cursor to light the opening frame.</p></div>
-      </li>
-      <li>
-        <a class="shot" href="https://www.melodoodle.com" tabindex="-1" aria-hidden="true"><img src="/img/melodoodle.webp" width="960" height="600" alt="" loading="lazy"></a>
-        <div><h3><a href="https://www.melodoodle.com">Melodoodle</a></h3>
-        <p>The home of an animated music show for kids, starring seven musical friends.</p></div>
-      </li>
-      <li>
-        <a class="shot" href="https://www.jasonrosslevy.com" tabindex="-1" aria-hidden="true"><img src="/img/jrl.webp" width="960" height="600" alt="" loading="lazy"></a>
-        <div><h3><a href="https://www.jasonrosslevy.com">Jason Ross Levy</a></h3>
-        <p>My portfolio of film, photography, music and code.</p></div>
-      </li>
-    </ul>
+  <section class="stop right" data-stop data-part="sandpit">
+    <div class="copy">
+      <h2>The sandbox</h2>
+      <p>My games live here while I test them. Dig around, then play one in your browser.</p>
+      <p class="go"><a class="button" href="https://sandbox.j13.dev/">Open the sandbox</a></p>
+      <p class="also">Or go straight to <a href="/slowdoku/">Slowdoku</a> or <a href="/alarm-sim/">Alarm Simulator</a>.</p>
+    </div>
+  </section>
+  <section class="stop left" id="work" data-stop data-part="segments" data-picture="/img/cleanset.webp">
+    <div class="copy">
+      <h2>Clean Set</h2>
+      <p>A workout and nutrition tracker. It works out your next weight from the sets you logged, and the coaches talk back.</p>
+      <p class="go"><a class="button" href="https://www.getcleanset.com">See Clean Set</a></p>
+    </div>
+  </section>
+  <section class="stop right" data-stop data-part="lens" data-picture="/img/hyperghost.webp">
+    <div class="copy">
+      <h2>HYPERGHOST</h2>
+      <p>My Los Angeles studio for film, AI and digital content.</p>
+      <p class="go"><a class="button" href="https://www.hyperghost.cc">Visit the studio</a></p>
+    </div>
+  </section>
+  <section class="stop left" data-stop data-part="speaker" data-picture="/img/melodoodle.webp">
+    <div class="copy">
+      <h2>Melodoodle</h2>
+      <p>The home of an animated music show for kids, starring seven musical friends.</p>
+      <p class="go"><a class="button" href="https://www.melodoodle.com">Meet the friends</a></p>
+    </div>
+  </section>
+  <section class="stop right" data-stop data-part="faders" data-picture="/img/jrl.webp">
+    <div class="copy">
+      <h2>Jason Ross Levy</h2>
+      <p>My portfolio of film, photography, music and code.</p>
+      <p class="go"><a class="button" href="https://www.jasonrosslevy.com">See the portfolio</a></p>
+    </div>
+  </section>
+  <section class="stop last" id="contact" data-stop>
+    <div class="copy">
+      <h2>Plug in</h2>
+      <p class="mail"><a href="mailto:jasonrosslevy@gmail.com">jasonrosslevy@gmail.com</a></p>
+      <p class="also"><a href="https://github.com/gh0xsted">GitHub</a><a href="https://www.linkedin.com/in/jasonrosslevy">LinkedIn</a><a href="https://instagram.com/cleancapture">Instagram</a></p>
+    </div>
   </section>
 </main>
-
-<footer class="wrap" id="contact">
-  <h2>Say hello</h2>
-  <p class="mail"><a href="mailto:jasonrosslevy@gmail.com">jasonrosslevy@gmail.com</a></p>
-  <p class="links"><a href="https://github.com/gh0xsted">GitHub</a><a href="https://www.linkedin.com/in/jasonrosslevy">LinkedIn</a><a href="https://instagram.com/cleancapture">Instagram</a></p>
-</footer>
-<script src="/board.js"></script>
+<script type="module" src="/js/home.js"></script>
 </body>
 </html>

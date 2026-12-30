@@ -1,21 +1,27 @@
 # j13.dev
 
-Jason Levy's games, apps and websites. Plain HTML, CSS and JavaScript with no build step.
-Pushing to `main` publishes to [j13.dev](https://www.j13.dev).
+Jason Levy's games, apps and websites. Two 3D pages made with Three.js.
+Pushing to `main` publishes to [j13.dev](https://www.j13.dev) and [sandbox.j13.dev](https://sandbox.j13.dev).
 
-    python3 -m http.server 5190 -d public   # then open /home.html or /sandbox.html
+    npm install
+    npm run dev      # then open http://localhost:5190/home.html or /sandbox.html
+    npm run build    # writes public/js. Commit the result, because Vercel only serves files
 
 | Path | What it is |
 | --- | --- |
-| `public/home.html` | j13.dev |
-| `public/sandbox.html` | sandbox.j13.dev, the playtest page |
+| `public/home.html`, `src/home.js` | j13.dev: a flight along a circuit board, one stop per section |
+| `public/sandbox.html`, `src/sandbox.js` | sandbox.j13.dev: sand you can dig, with the games as toys |
+| `src/lib.js` | Lighting, wood, and small electronic parts used by both |
 | `public/style.css` | All styles |
-| `public/board.js` | The playable J13 connector and its traces |
+| `public/models` | Toys, made from Slowdoku's Blender art by `tools/export-toys.py` |
 | `vercel.json` | Which address shows which page, and each game's direct link |
 
 ## Add a game
 Each game is its own Vercel project, shown at `j13.dev/<name>/`. The game must load its files by relative path.
 
 1. In `vercel.json`, copy the `/slowdoku/(.*)` rewrite and change both addresses.
-2. In `public/sandbox.html`, copy a `.game` block and point it at the new link.
-3. Put its picture in `public/img`.
+2. In `public/sandbox.html`, copy a `.toy` link and give it a new id.
+3. In `src/sandbox.js`, add places for the toy and its sign to both layouts in `spot`, then build them and add them to `links` in `build()`.
+
+## Add a project to the home page
+Copy a `.stop` section in `public/home.html`, alternating `left` and `right`, and point `data-picture` at a 960 x 600 screenshot. The board grows to fit. `data-part` picks the small part mounted beside it.
