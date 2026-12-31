@@ -5,7 +5,7 @@ import { makeRenderer, reflections, wood, paint, random, block, drum, mesh, resi
 
 const canvas = document.getElementById('scene'), say = document.getElementById('found');
 const TALL = innerWidth / innerHeight < 0.85;
-const W = TALL ? 6.3 : 12.6, D = TALL ? 12.4 : 6.4; // inside of the box
+const W = TALL ? 6.3 : 14.8, D = TALL ? 12.4 : 6.4; // inside of the box
 const RIM = 0.42;
 
 /* ------------------------------------------------------------------ sand */
@@ -60,7 +60,7 @@ const leaves = paint(1024, 1024, (c, w) => {
   const r = random(21); c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.filter = 'blur(7px)';
   for (let b = 0; b < 15; b++) { const x = r() * w, y = r() < 0.72 ? r() * w * 0.4 : r() * w; for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(62,74,92,${0.4 + r() * 0.35})`; c.beginPath(); c.ellipse(x + (r() - 0.5) * 210, y + (r() - 0.5) * 150, 10 + r() * 20, 5 + r() * 9, r() * 6, 0, 7); c.fill(); } }
 });
-const sun = new THREE.SpotLight('#ffe0b0', 3000, 0, TALL ? 0.5 : 0.44, 0.5, 2); sun.position.set(-13, 14, 5); sun.target.position.set(0, 0, 0); sun.map = leaves;
+const sun = new THREE.SpotLight('#ffe0b0', 3000, 0, TALL ? 0.5 : 0.48, 0.5, 2); sun.position.set(-13, 14, 5); sun.target.position.set(0, 0, 0); sun.map = leaves;
 sun.castShadow = true; sun.shadow.mapSize.set(small ? 1536 : 2560, small ? 1536 : 2560); sun.shadow.camera.near = 8; sun.shadow.camera.far = 34; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
@@ -114,13 +114,13 @@ const clock = { value: 0 };
 
 /* ------------------------------------------------------------------ toys */
 const spot = TALL
-  ? { turtle: [-1.3, -2.45], slowSign: [-1.4, -4.3], board: [1.6, 2.75], alarmSign: [1.6, 0.85], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], wagon: [-1.6, 1.8], fitSign: [-1.5, 0.15], cat: [-1.5, 5.25], sunSign: [-1.5, 3.95], castle: [0.1, -5.3], bucket: [-2.35, -5.45], ball: [2.4, -5.4], hide: [[0.5, 4.0], [0.55, 5.4], [1.55, 4.7], [2.55, 5.45], [2.55, 3.95]] }
-  : { turtle: [-4.4, 0.45], slowSign: [-4.35, -1.5], board: [4.8, 0.5], alarmSign: [4.55, -1.45], fartSign: [-2.13, -1.6], cushion: [-2.3, -0.4], wagon: [2.4, 0.3], fitSign: [2.3, -1.55], cat: [0.1, 0.35], sunSign: [0.08, -1.55], castle: [-5.4, -2.35], bucket: [-5.35, 1.95], ball: [5.5, 2.3], hide: [[-2.0, 1.85], [-3.6, 2.4], [3.5, 2.3], [1.6, 2.35], [-0.2, 2.3]] };
-mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.cat, 0.95, 0.1], [...spot.sunSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
+  ? { turtle: [-1.3, -2.45], slowSign: [-1.4, -4.3], board: [1.6, 1.8], alarmSign: [1.6, -0.02], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], wagon: [-1.6, 1.8], fitSign: [-1.5, 0.15], cat: [-1.5, 5.25], sunSign: [-1.5, 3.95], pizza: [1.6, 4.55], fairSign: [1.55, 3.4], castle: [0.1, -5.3], bucket: [-2.35, -5.45], ball: [2.4, -5.4], hide: [[0.1, 3.2], [0.1, 1.15], [0.1, -0.75], [2.45, 0.7], [-2.5, 0.8]] }
+  : { turtle: [-5.6, 0.45], slowSign: [-5.45, -1.5], board: [5.9, 0.5], alarmSign: [5.65, -1.45], fartSign: [-3.23, -1.6], cushion: [-3.55, -0.4], wagon: [3.5, 0.3], fitSign: [3.4, -1.55], cat: [-1.2, 0.35], sunSign: [-1.02, -1.55], pizza: [1.3, 0.3], fairSign: [1.19, -1.6], castle: [-6.5, -2.35], bucket: [-6.45, 1.95], ball: [6.6, 2.3], hide: [[-3.1, 1.85], [-4.7, 2.4], [4.6, 2.3], [2.7, 2.35], [-1.3, 2.3]] };
+mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.cat, 0.95, 0.1], [...spot.sunSign, 0.45, 0.13], [...spot.pizza, 1.0, 0.1], [...spot.fairSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
 { const rake = (x0, z0, x1, z1, bend) => { for (let t = 0; t <= 1; t += 0.018) for (let k = -2; k <= 2; k++) dig(x0 + (x1 - x0) * t + k * 0.13, z0 + (z1 - z0) * t + Math.sin(t * 3.1) * bend + k * 0.05, 0.075, 0.022); };
-  if (TALL) rake(-2.4, 0.9, 0.3, 0.5, 0.3); else { rake(-1.2, 2.0, 1.3, 1.5, 0.25); rake(4.4, 2.6, 5.7, 1.0, -0.2); }
+  if (TALL) rake(-2.4, 0.9, 0.3, 0.5, 0.3); else { rake(-0.6, 2.2, 1.9, 1.9, 0.25); rake(5.5, 2.6, 6.8, 1.0, -0.2); }
   active.time = 0.3; for (let i = 0; i < 8; i++) slump(0.04); upload(); }
 
 const links = [], loader = new GLTFLoader();
@@ -218,6 +218,37 @@ function wagon() {
   g.add(body); g.userData = { body, load }; return g;
 }
 
+/** Fair Share's pizza, cut in six. One slice is leaving and the cheese won't let go: pull(0) is snug, pull(1) is well out. */
+function pizza() {
+  const g = new THREE.Group(), std = mats.std, R = 1, step = Math.PI / 3, gloss = (o) => new THREE.MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.45, clearcoatRoughness: 0.35, ...o });
+  const melt = paint(1024, 1024, (c, w) => {
+    const r = random(12), blob = (n, colour, a, k) => { c.fillStyle = colour; for (let i = 0; i < n; i++) { c.globalAlpha = a * (0.5 + r()); c.beginPath(); c.ellipse(r() * w, r() * w, k * (0.4 + r()), k * (0.3 + r() * 0.7), r() * 3, 0, 7); c.fill(); } };
+    c.fillStyle = '#ffc53a'; c.fillRect(0, 0, w, w); c.filter = 'blur(9px)'; blob(70, '#ffe08a', 0.5, 60); blob(45, '#f08a1e', 0.35, 38); c.filter = 'blur(3px)'; blob(34, '#b9571a', 0.35, 13);
+    c.globalAlpha = 1; c.filter = 'blur(5px)'; c.strokeStyle = '#c5301c'; c.lineWidth = 46; c.beginPath(); c.arc(w / 2, w / 2, w * 0.462, 0, 7); c.stroke();
+  }); melt.repeat.set(0.5, 0.5); melt.offset.set(0.5, 0.5);
+  const cheese = gloss({ map: melt }), goo = gloss({ color: '#ffd257' }), dough = std('#dc9a4c', 0.75), toast = std('#cf8236', 0.7), sausage = gloss({ color: '#c42a20' }), edge = gloss({ color: '#962018' }), leaf = std('#3f8f35', 0.5), olive = std('#2c2433', 0.3);
+  g.add(drum(1.2, 0.06, std('#7d4a2b', 0.6), 0, 0.03, 0, 64, 1.24));
+  const wedge = (r, h, m, y) => { const s = new THREE.Shape(), a = step / 2 - 0.035; s.moveTo(0.045, 0); s.lineTo(Math.cos(a) * r, -Math.sin(a) * r); s.absarc(0, 0, r, -a, a, false); s.closePath(); const o = mesh(new THREE.ExtrudeGeometry(s, { depth: h, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 3, curveSegments: 14 }).rotateX(-Math.PI / 2), m, 0, y, 0); return o; };
+  const slices = Array.from({ length: 6 }, (_, i) => {
+    const o = new THREE.Group(), a = step / 2 - 0.05, r = random(60 + i), top = 0.225;
+    o.add(wedge(R - 0.02, 0.05, dough, 0.085), wedge(R - 0.06, 0.03, cheese, 0.17));
+    const rim = mesh(new THREE.TorusGeometry(R, 0.115, 14, 20, a * 2).rotateX(-Math.PI / 2), toast, 0, 0.175, 0); rim.rotation.y = -a; o.add(rim); for (const e of [-a, a]) o.add(mesh(new THREE.SphereGeometry(0.115, 18, 14), toast, Math.cos(e) * R, 0.175, Math.sin(e) * R));
+    for (const [d, t] of [[0.4, (r() - 0.5) * 0.25], [0.72, -0.27 + r() * 0.05], [0.72, 0.25 + r() * 0.05]].slice(0, i % 2 ? 2 : 3)) o.add(drum(0.125, 0.03, edge, Math.cos(t) * d, top, Math.sin(t) * d, 28), drum(0.108, 0.034, sausage, Math.cos(t) * d, top + 0.003, Math.sin(t) * d, 28));
+    const b = mesh(new THREE.SphereGeometry(0.1, 18, 10), leaf, 0.56, top + 0.012, i % 2 ? 0.19 : 0.02); b.scale.set(1.15, 0.16, 0.6); b.rotation.y = r() * 3; o.add(b);
+    const n = mesh(new THREE.TorusGeometry(0.05, 0.022, 10, 20).rotateX(Math.PI / 2), olive, i % 2 ? 0.8 : 0.24, top + 0.01, i % 2 ? 0.03 : 0.02); o.add(n);
+    o.rotation.y = -(i + 0.5) * step; g.add(o); return o; // slice 1 points at whoever is looking
+  });
+  const mine = slices[1], strand = new THREE.CylinderGeometry(1, 1, 1, 10, 8), q = strand.attributes.position; // thick where it grips, thin in the middle
+  for (let i = 0; i < q.count; i++) { const k = 0.42 + 0.58 * (2 * q.getY(i)) ** 2; q.setX(i, q.getX(i) * k); q.setZ(i, q.getZ(i) * k); } strand.computeVertexNormals();
+  const ends = [[0.1, -1], [0.1, 1], [0.34, -1], [0.38, 1], [0.6, -1], [0.66, 1], [0.86, 1]].map(([d, side]) => { const m = mesh(strand, goo), out = (e) => new THREE.Vector3(Math.cos(e) * d, 0.19, Math.sin(e) * d); g.add(m); return { m, near: out(side * (step / 2 - 0.07)), far: out(side * (step / 2 + 0.07)).applyAxisAngle(new THREE.Vector3(0, 1, 0), mine.rotation.y) }; });
+  const from = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  g.userData.pull = (k) => {
+    mine.position.set(0, 0.1 + k * 0.2, 0.2 + k * 0.32); mine.rotation.z = 0.1 + k * 0.1; mine.updateMatrix();
+    for (const { m, near, far } of ends) { from.copy(near).applyMatrix4(mine.matrix); m.position.copy(from).add(far).multiplyScalar(0.5); from.sub(far); const long = from.length(); m.scale.set(0.062 - long * 0.045, long, 0.062 - long * 0.045); m.quaternion.setFromUnitVectors(up, from.normalize()); }
+  };
+  g.userData.pull(0.35); return g;
+}
+
 const hidden = [], beat = [];
 async function build() {
   await Promise.all([document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]).catch(() => {});
@@ -225,13 +256,16 @@ async function build() {
   const lw = Math.min(long * 0.62, 5.4), lettering = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 220 / 2048), new THREE.MeshStandardMaterial({ map: name, transparent: true, roughness: 0.8, emissive: '#fff4dc', emissiveMap: name, emissiveIntensity: 0.28 })); lettering.position.set(0, RIM - 0.4, D / 2 + T + 0.004); lettering.receiveShadow = true; scene.add(lettering);
 
   const [turtle, castle, bucket, ball, chest, star, clam, crab, cat] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab', 'cat'].map(toy));
-  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; const sol = new Image(); sol.src = '/img/sunspot-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode(), sol.decode()]).catch(() => {});
+  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; const sol = new Image(); sol.src = '/img/sunspot-logo.webp'; const fair = new Image(); fair.src = '/img/fair-share-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode(), sol.decode(), fair.decode()]).catch(() => {});
   const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.0 : 0.96, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
   const wide = TALL ? 2.5 : 2.08, s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a', wide);
   const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04, undefined, undefined, wide);
   const s3 = sign(spot.fartSign, (c, w, h) => { const k = Math.min(w * 0.88 / who.width, h * 0.74 / who.height); c.drawImage(who, (w - who.width * k) / 2, (h - who.height * k) / 2, who.width * k, who.height * k); }, 0.02, '#4a3460', '#1c1227', wide);
   const s4 = sign(spot.fitSign, (c, w, h) => { const k = Math.min(w * 0.88 / fit.width, h * 0.84 / fit.height); c.drawImage(fit, (w - fit.width * k) / 2, (h - fit.height * k) / 2, fit.width * k, fit.height * k); }, -0.025, '#e8702a', '#8a3410', wide);
   const s5 = sign(spot.sunSign, (c, w, h) => { const k = Math.min(w * 0.88 / sol.width, h * 0.86 / sol.height); c.drawImage(sol, (w - sol.width * k) / 2, (h - sol.height * k) / 2, sol.width * k, sol.height * k); }, 0.03, '#58b4e8', '#1f6ea6', wide);
+  const s6 = sign(spot.fairSign, (c, w, h) => { const k = Math.min(w * 0.88 / fair.width, h * 0.8 / fair.height); c.drawImage(fair, (w - fair.width * k) / 2, (h - fair.height * k) / 2, fair.width * k, fair.height * k); }, -0.03, '#f7d774', '#b07a1c', wide);
+  const pie = pizza(), dish = put(pie, spot.pizza, TALL ? 0.86 : 0.82, -0.2, 0.12), eater = { el: document.getElementById('go-fair'), parts: [dish, s6], move: dish }; pie.rotation.x = 0.4;
+  let tug = 0.35; beat.push((s, dt) => { if (calm) return; const goal = eater.on ? 1 : 0.35 + Math.max(0, Math.sin(s * 0.9)) ** 3 * 0.45; tug += (goal - tug) * Math.min(1, dt * 6); pie.userData.pull(tug); }); // a slow tug, and a proper one when you reach for it
   const nap = put(cat, spot.cat, 1.65, 0.05, 0.08), sleeper = { el: document.getElementById('go-sunspot'), parts: [nap, s5], move: nap }, wag = cat.getObjectByName('tail');
   beat.push((s) => { if (calm) return; const b = Math.sin(s * 1.6) * 0.022; cat.scale.set(1.65 * (1 - b * 0.4), 1.65 * (1 + b), 1.65); if (wag) wag.rotation.y = Math.sin(s * (sleeper.on ? 5 : 1.3)) * (sleeper.on ? 0.3 : 0.14); }); // fast asleep; the tail isn't
   const car = wagon(), ride = put(car, spot.wagon, 0.84, 0.06, TALL ? -0.22 : -0.16), driver = { el: document.getElementById('go-fit'), parts: [ride, s4], move: ride };
@@ -252,7 +286,7 @@ async function build() {
   put(bucket, spot.bucket, 1.35, 0.07, 0.5); const bl = put(ball, spot.ball, 0.85, 0.08, 0.4);
   beat.push((s) => { const on = calm ? 0.6 : (s % 1.5) < 0.75 ? 1 : 0; a.userData.lamp.material.emissiveIntensity = 0.15 + on * 3.2; a.userData.glow.intensity = on * 5; });
 
-  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver, sleeper);
+  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver, sleeper, eater);
   for (const l of links) { l.y = l.move.position.y; l.hop = 0; for (const e of ['pointerenter', 'focus']) l.el.addEventListener(e, () => { l.on = true; }); for (const e of ['pointerleave', 'blur']) l.el.addEventListener(e, () => { l.on = false; }); }
 
   [[duck(), 0.72, 'a rubber duck'], [star, 0.62, 'a starfish'], [crab, 0.24, 'a crab'], [chest, 0.95, 'a treasure chest'], [clam, 0.6, 'a clam with a pearl']].forEach(([o, k, label], i) => {
