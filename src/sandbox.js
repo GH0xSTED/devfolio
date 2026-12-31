@@ -332,7 +332,7 @@ async function build() {
   const pie = pizza(), dish = put(pie, spot.pizza, TALL ? 0.86 : 0.82, -0.2, 0.12), eater = { el: document.getElementById('go-fair'), parts: [dish, s6], move: dish }; pie.rotation.x = 0.4;
   let tug = 0.35; beat.push((s, dt) => { if (calm) return; const goal = eater.on ? 1 : 0.35 + Math.max(0, Math.sin(s * 0.9)) ** 3 * 0.45; tug += (goal - tug) * Math.min(1, dt * 6); pie.userData.pull(tug); }); // a slow tug, and a proper one when you reach for it
   const s7 = sign(spot.sushiSign, (c, w, h) => { const k = Math.min(w * 0.88 / oma.width, h * 0.72 / oma.height); c.drawImage(oma, (w - oma.width * k) / 2, (h - oma.height * k) / 2, oma.width * k, oma.height * k); }, 0.025, '#24447c', '#0e1d3c', wide);
-  for (const s of [s2, s7]) goggles(s, wide); for (const s of [s1, s3, s4, s5]) phone(s, wide);
+  for (const s of [s2, s7]) goggles(s, wide); for (const s of [s1, s3, s4, s5, s6]) phone(s, wide);
   const roll = nigiri(), tray = put(roll, spot.sushi, TALL ? 0.92 : 0.8, -0.12, TALL ? -0.16 : 0.42), chef = { el: document.getElementById('go-omakase'), parts: [tray, s7], move: tray }; roll.rotation.x = 0.3;
   let bite = 0; beat.push((s, dt) => { if (calm) return; const goal = chef.on ? 1 : Math.max(0, Math.sin(s * 0.75 + 2)) ** 4 * 0.35; bite += (goal - bite) * Math.min(1, dt * 6); roll.userData.lift(bite, s); }); // the chopsticks can't wait
   const nap = put(cat, spot.cat, 1.65, 0.05, 0.08), sleeper = { el: document.getElementById('go-sunspot'), parts: [nap, s5], move: nap }, wag = cat.getObjectByName('tail');
