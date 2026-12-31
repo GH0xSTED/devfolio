@@ -27,7 +27,7 @@ a { color: inherit; }
 .toy span { position: absolute; left: 50%; top: 100%; translate: -50% .2rem; width: max-content; max-width: min(17rem, 80vw); background: #1d160bee; padding: .6rem .9rem .7rem; border-radius: 6px; line-height: 1.35; font-size: 1rem; opacity: 0; transition: opacity .18s, translate .18s; pointer-events: none; }
 .toy b { display: block; font: 800 1.35rem/1.15 var(--tight); }
 .toy:hover span, .toy:focus-visible span { opacity: 1; translate: -50% -.4rem; }
-@media (max-width: 700px) { .how { font-size: .95rem; text-align: right; max-width: 13rem; line-height: 1.35; } .tray { font-size: .95rem; } }
+@media (max-width: 700px) { .how { font-size: .84rem; text-align: right; line-height: 1.45; } .tray { font-size: .95rem; } }
 
 /* home: words over the board */
 .home { background: #050b09; }
@@ -67,3 +67,10 @@ a { color: inherit; }
 
 /* no 3D available */
 .flat.box { overflow: auto; } .flat #scene { display: none; } .flat main { padding: 6rem 1rem; display: grid; gap: 1rem; justify-content: center; } .flat .toy, .flat .toy span { position: static; translate: none; opacity: 1; display: block; } .flat .how, .flat .tray { display: none; }
+
+/* the headset that marks a VR game */
+.vr { height: 1.15em; width: auto; vertical-align: -.22em; } .vr path { fill: #15131c; stroke: #fffaf0; stroke-width: 1.6; } .vr text { fill: #fffaf0; font: 800 11.5px var(--tight); text-anchor: middle; letter-spacing: .4px; }
+.toy i { display: block; font-style: normal; font-weight: 600; margin-top: .25rem; }
+.key { white-space: nowrap; }
+@media (max-width: 359px) { .how { font-size: .75rem; text-wrap: balance; } }
+@media (max-height: 500px) and (min-width: 600px) { .box .top { padding-top: .6rem; padding-bottom: 1rem; } .how { font-size: .9rem; } .how br { display: none; } .key { margin-left: 1rem; } }
