@@ -84,7 +84,7 @@ function drawBoard() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, step).rotateX(-Math.PI / 2), new THREE.MeshPhysicalMaterial({ specularIntensity: 0.55, map: colour, bumpMap: relief, bumpScale: 2.2, roughnessMap: shine, metalnessMap: shine, roughness: 1, metalness: 1 }));
     m.position.set(0, 0, z0 + step / 2); m.receiveShadow = true; scene.add(m);
   }
-  scene.add(block(HALF * 2, 0.22, END - START, mats.std('#4e5a33', 0.8), 0, -0.1105, (START + END) / 2, 0.01));
+  scene.add(block(HALF * 2, 0.22, END - START, mats.std('#4e5a33', 0.8), 0, -0.13, (START + END) / 2, 0.01));
 }
 
 /* ---------------------------------------------- light running down the wires */

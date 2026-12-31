@@ -1,6 +1,6 @@
 # j13.dev
 
-Jason Levy's games, apps and websites. Two 3D pages made with Three.js.
+The J13 game studio site, part of HYPERGHOST. Two 3D pages made with Three.js.
 Pushing to `main` publishes to [j13.dev](https://www.j13.dev) and [sandbox.j13.dev](https://sandbox.j13.dev).
 
     npm install
