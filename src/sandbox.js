@@ -164,12 +164,22 @@ const visor = (p, e = 0) => { // the same outline for the solid and the paint on
   const x = 0.42 + e, y = 0.25 + e, r = 0.15 + e, n = 0.13 - e * 0.4;
   p.moveTo(-x + r, y); p.lineTo(x - r, y); p.quadraticCurveTo(x, y, x, y - r); p.lineTo(x, -y + r); p.quadraticCurveTo(x, -y, x - r, -y); p.lineTo(n + 0.06, -y); p.quadraticCurveTo(n, -y, n * 0.62, -y + 0.07); p.quadraticCurveTo(0, -y + 0.13, -n * 0.62, -y + 0.07); p.quadraticCurveTo(-n, -y, -n - 0.06, -y); p.lineTo(-x + r, -y); p.quadraticCurveTo(-x, -y, -x, -y + r); p.lineTo(-x, y - r); p.quadraticCurveTo(-x, y, -x + r, y); return p;
 };
+const slab = (p, e = 0) => { const x = 0.17 + e, y = 0.31 + e, r = 0.05 + e; p.moveTo(-x + r, y); p.lineTo(x - r, y); p.quadraticCurveTo(x, y, x, y - r); p.lineTo(x, -y + r); p.quadraticCurveTo(x, -y, x - r, -y); p.lineTo(-x + r, -y); p.quadraticCurveTo(-x, -y, -x, -y + r); p.lineTo(-x, y - r); p.quadraticCurveTo(-x, y, -x + r, y); return p; };
+/** A white plate cut to an outline, with dark glass on it. draw() paints on the glass, 512 to the unit, from the middle. */
+function badge(outline, draw) {
+  const g = new THREE.Group(), white = mats.std('#fffaf0', 0.5), shell = mesh(new THREE.ExtrudeGeometry(outline(new THREE.Shape(), 0.055), { depth: 0.07, bevelEnabled: false, curveSegments: 10 }), white);
+  const art = paint(512, 400, (c, a, b) => { c.translate(a / 2, b / 2); c.scale(a, -a); c.fillStyle = '#15131c'; c.beginPath(); outline(c); c.fill(); c.scale(1 / a, -1 / a); c.fillStyle = '#fffaf0'; draw(c, a); });
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 400 / 512), new THREE.MeshStandardMaterial({ map: art, transparent: true, roughness: 0.4 })); face.position.z = 0.074; g.add(shell, face); g.userData.white = white; return g;
+}
 function goggles(post, w) {
-  const g = new THREE.Group(), white = mats.std('#fffaf0', 0.5), shell = mesh(new THREE.ExtrudeGeometry(visor(new THREE.Shape(), 0.055), { depth: 0.07, bevelEnabled: false, curveSegments: 10 }), white);
-  const art = paint(512, 320, (c, a, b) => { c.translate(a / 2, b / 2); c.scale(a, -a); c.fillStyle = '#15131c'; c.beginPath(); visor(c); c.fill(); c.scale(1 / a, -1 / a); c.fillStyle = '#fffaf0'; c.font = `800 ${a * 0.36}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '10px'; c.fillText('VR', 5, -a * 0.012); });
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1, 320 / 512), new THREE.MeshStandardMaterial({ map: art, transparent: true, roughness: 0.4 })); face.position.z = 0.074;
-  g.add(shell, face); for (const s of [-1, 1]) g.add(block(0.12, 0.2, 0.05, white, s * 0.5, 0, 0.03, 0.02)); // where the strap goes
+  const g = badge(visor, (c, a) => { c.font = `800 ${a * 0.36}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.letterSpacing = '10px'; c.fillText('VR', 5, -a * 0.012); });
+  for (const s of [-1, 1]) g.add(block(0.12, 0.2, 0.05, g.userData.white, s * 0.5, 0, 0.03, 0.02)); // where the strap goes
   g.position.set(w / 2 - 0.22, 1.42, 0.05); g.rotation.z = -0.1; g.scale.setScalar(0.92); post.add(g);
+}
+/** A phone on the corner of a sign: plays well on one. */
+function phone(post, w) {
+  const g = badge(slab, (c) => { c.beginPath(); c.moveTo(-34, -52); c.lineTo(52, 0); c.lineTo(-34, 52); c.closePath(); c.fill(); c.fillRect(-26, -138, 52, 10); c.fillRect(-34, 126, 68, 10); });
+  g.position.set(w / 2 + 0.08, 1.45, 0.05); g.rotation.z = -0.16; g.scale.setScalar(0.95); post.add(g);
 }
 function alarmBoard() {
   const g = new THREE.Group(), w = 2.3, d = 1.6;
@@ -322,7 +332,7 @@ async function build() {
   const pie = pizza(), dish = put(pie, spot.pizza, TALL ? 0.86 : 0.82, -0.2, 0.12), eater = { el: document.getElementById('go-fair'), parts: [dish, s6], move: dish }; pie.rotation.x = 0.4;
   let tug = 0.35; beat.push((s, dt) => { if (calm) return; const goal = eater.on ? 1 : 0.35 + Math.max(0, Math.sin(s * 0.9)) ** 3 * 0.45; tug += (goal - tug) * Math.min(1, dt * 6); pie.userData.pull(tug); }); // a slow tug, and a proper one when you reach for it
   const s7 = sign(spot.sushiSign, (c, w, h) => { const k = Math.min(w * 0.88 / oma.width, h * 0.72 / oma.height); c.drawImage(oma, (w - oma.width * k) / 2, (h - oma.height * k) / 2, oma.width * k, oma.height * k); }, 0.025, '#24447c', '#0e1d3c', wide);
-  goggles(s2, wide); goggles(s7, wide);
+  for (const s of [s2, s7]) goggles(s, wide); for (const s of [s1, s3, s4, s5]) phone(s, wide);
   const roll = nigiri(), tray = put(roll, spot.sushi, TALL ? 0.92 : 0.8, -0.12, TALL ? -0.16 : 0.42), chef = { el: document.getElementById('go-omakase'), parts: [tray, s7], move: tray }; roll.rotation.x = 0.3;
   let bite = 0; beat.push((s, dt) => { if (calm) return; const goal = chef.on ? 1 : Math.max(0, Math.sin(s * 0.75 + 2)) ** 4 * 0.35; bite += (goal - bite) * Math.min(1, dt * 6); roll.userData.lift(bite, s); }); // the chopsticks can't wait
   const nap = put(cat, spot.cat, 1.65, 0.05, 0.08), sleeper = { el: document.getElementById('go-sunspot'), parts: [nap, s5], move: nap }, wag = cat.getObjectByName('tail');

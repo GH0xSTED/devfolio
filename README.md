@@ -22,7 +22,7 @@ Each game is its own Vercel project, shown at `j13.dev/<name>/`. The game must l
 1. In `vercel.json`, copy the `/slowdoku/(.*)` rewrite and change both addresses.
 2. In `public/sandbox.html`, copy a `.toy` link and give it a new id.
 3. In `src/sandbox.js`, add a pair of names to `GAMES`. That makes room for the game and sets `spot` for its sign and toy. Then build both and add them to `links` in `build()`.
-4. If it was made for VR, call `goggles()` on its sign, and copy the "Made for VR" line into its `.toy` link and the headset icon next to its name in `public/home.html`.
+4. If it was made for VR, call `goggles()` on its sign, and copy the "Made for VR" line into its `.toy` link and the headset icon next to its name in `public/home.html`. If it plays well on a phone, do the same with `phone()`, the "Plays well on a phone" line and the phone icon.
 
 ## Add a project to the home page
 Copy a `.stop` section in `public/home.html`, alternating `left` and `right`, and point `data-picture` at a 960 x 600 screenshot. The board grows to fit. `data-part` picks the small part mounted beside it.
