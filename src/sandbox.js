@@ -5,11 +5,27 @@ import { makeRenderer, reflections, wood, paint, random, block, drum, mesh, resi
 
 const canvas = document.getElementById('scene'), say = document.getElementById('found');
 const TALL = innerWidth / innerHeight < 0.85;
-const W = TALL ? 6.3 : 17, D = TALL ? 15.6 : 6.4; // inside of the box
-const RIM = 0.42;
+const RIM = 0.42, T = 0.34; // plank height above the sand, and thickness
+
+/* ------------------------------------------------- a box that fits the screen */
+// Each game takes one place, [sign, toy], in rows along the back. Add a pair here and everything moves over for it.
+const GAMES = [['slowSign', 'turtle'], ['fartSign', 'cushion'], ['sunSign', 'cat'], ['fairSign', 'pizza'], ['sushiSign', 'sushi'], ['fitSign', 'wagon'], ['alarmSign', 'board']];
+const PLACE = 2.75, ROW = 4.25; // the least width and depth a game needs
+const camera = new THREE.PerspectiveCamera(TALL ? 22 : 16, 1, 4, 220), look = new THREE.Vector3(0, 0, 0), dir = new THREE.Vector3(0, TALL ? 1.7 : 1.45, 1).normalize();
+function place(x, y, dist) { camera.position.copy(dir).multiplyScalar(dist).add(look); camera.position.x += x; camera.position.y += y; camera.lookAt(look); camera.updateMatrixWorld(); }
+const margins = () => { const short = innerHeight < 500; return [1 - 2 * (short ? 50 : TALL ? 84 : 72) / innerHeight, -1 + 2 * (short ? 50 : TALL ? 80 : 70) / innerHeight]; }; // grass left for the words above and below
+/** Backs the camera off until a w by d box fits: [distance, picture shift, whether the box also fills the height]. */
+function fit(w, d) {
+  const [top, low] = margins(), v = new THREE.Vector3(), pts = [-1, 1].flatMap((z) => [RIM, z > 0 ? -0.35 : 1.2].map((y) => [w / 2 + T, y, z * (d / 2 + T)]));
+  camera.clearViewOffset(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  for (let dist = 8; ; dist += 0.1) { place(0, 0, dist); let x = 0, hi = -9, lo = 9; for (const p of pts) { v.set(...p).project(camera); if (v.z > 1) x = 9; x = Math.max(x, Math.abs(v.x)); hi = Math.max(hi, v.y); lo = Math.min(lo, v.y); } if ((x < 0.99 && hi - lo < top - low) || dist > 150) return [dist, (top + low) / 2 - (hi + lo) / 2, hi - lo > (top - low) * 0.97]; }
+}
+const W = Math.min(30, Math.max(8.7, innerWidth / (small ? 42 : 58))); // inside of the box
+const rows = Math.ceil(GAMES.length / Math.floor((W - 0.3) / PLACE)), across = Math.ceil(GAMES.length / rows);
+const D = (() => { let d = rows * ROW + 2.6; while (d < 30 && !fit(W, d)[2]) d += 0.25; return d; })();
 
 /* ------------------------------------------------------------------ sand */
-const CELL = small ? 0.03 : 0.022, NX = Math.round(W / CELL), NZ = Math.round(D / CELL);
+const CELL = Math.max(small ? 0.03 : 0.022, Math.sqrt(W * D / (small ? 170000 : 420000))), NX = Math.round(W / CELL), NZ = Math.round(D / CELL);
 const height = new Float32Array(NX * NZ), half = new Uint16Array(NX * NZ);
 const at = (x, z) => { const i = Math.max(0, Math.min(NX - 1, Math.round((x / W + 0.5) * (NX - 1)))), j = Math.max(0, Math.min(NZ - 1, Math.round((z / D + 0.5) * (NZ - 1)))); return height[j * NX + i]; };
 const heightMap = new THREE.DataTexture(half, NX, NZ, THREE.RedFormat, THREE.HalfFloatType);
@@ -50,7 +66,7 @@ function slump(dt) {
 }
 
 /* ----------------------------------------------------------------- scene */
-const renderer = makeRenderer(canvas), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(TALL ? 34 : 27, 1, 1, 80);
+const renderer = makeRenderer(canvas), scene = new THREE.Scene();
 scene.background = new THREE.Color('#2b3a1c'); scene.fog = new THREE.Fog('#2b3a1c', 22, 46);
 scene.environment = reflections(renderer, '#7f97ab', [[0, 9, 0, 16, 16, '#cfe4ff', 1.5], [-9, 6, -5, 6, 6, '#ffe2b0', 7], [0, -6, 0, 24, 24, '#4a5a2a', 0.8]]); scene.environmentIntensity = 0.62;
 renderer.toneMappingExposure = 1.0;
@@ -60,8 +76,9 @@ const leaves = paint(1024, 1024, (c, w) => {
   const r = random(21); c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.filter = 'blur(7px)';
   for (let b = 0; b < 15; b++) { const x = r() * w, y = r() < 0.72 ? r() * w * 0.4 : r() * w; for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(62,74,92,${0.4 + r() * 0.35})`; c.beginPath(); c.ellipse(x + (r() - 0.5) * 210, y + (r() - 0.5) * 150, 10 + r() * 20, 5 + r() * 9, r() * 6, 0, 7); c.fill(); } }
 });
-const sun = new THREE.SpotLight('#ffe0b0', 3000, 0, TALL ? 0.56 : 0.54, 0.5, 2); sun.position.set(-13, 14, 5); sun.target.position.set(0, 0, 0); sun.map = leaves;
-sun.castShadow = true; sun.shadow.mapSize.set(small ? 1536 : 2560, small ? 1536 : 2560); sun.shadow.camera.near = 8; sun.shadow.camera.far = 34; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+const far = Math.max(1, Math.hypot(W, D) / 18.5); // a bigger box needs the sun further off
+const sun = new THREE.SpotLight('#ffe0b0', 3000 * far * far, 0, 0.56, 0.5, 2); sun.position.set(-13, 14, 5).multiplyScalar(far); sun.target.position.set(0, 0, 0); sun.map = leaves;
+sun.castShadow = true; sun.shadow.mapSize.setScalar(small ? 2048 : 4096); sun.shadow.camera.near = 8 * far; sun.shadow.camera.far = 34 * far; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
 const grain = paint(256, 256, (c, w) => { const r = random(3), d = c.createImageData(w, w); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = r() * 255; d.data[i + 1] = r() * 255; d.data[i + 2] = r() * 255; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); }, false);
@@ -82,13 +99,13 @@ sandMat.onBeforeCompile = (s) => {
       vec2 e = vec2(${(CELL * 1.0).toFixed(4)}) / size; float hx = (H(vS + vec2(e.x, 0.)) - H(vS - vec2(e.x, 0.))) / (2. * e.x * size.x), hz = (H(vS + vec2(0., e.y)) - H(vS - vec2(0., e.y))) / (2. * e.y * size.y);
       normal = normalize((viewMatrix * vec4(normalize(vec3(-hx + (g1.r - .5) * .55, 1., -hz + (g1.g - .5) * .55)), 0.)).xyz);`);
 };
-const plane = new THREE.PlaneGeometry(W, D, small ? 150 : 260, small ? 150 : 200).rotateX(-Math.PI / 2);
+const plane = new THREE.PlaneGeometry(W, D, ...(small ? [130, 240] : [340, 220])).rotateX(-Math.PI / 2);
 for (let i = 0, u = plane.attributes.uv; i < u.count; i++) u.setY(i, 1 - u.getY(i));
 const sand = new THREE.Mesh(plane, sandMat); sand.receiveShadow = true; sand.frustumCulled = false; scene.add(sand);
 
 // Frame: four planks, corner seats, and the name painted on the front.
 const plank = (seed) => { const map = wood(seed, '#b98d5d', '#4c2f18'); return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.4, roughness: 0.78 }); };
-const T = 0.34, deep = 1.5;
+const deep = 1.5;
 const long = W + T * 2, front = block(long, deep, T, plank(1), 0, RIM - deep / 2, D / 2 + T / 2, 0.05);
 scene.add(front, block(long, deep, T, plank(2), 0, RIM - deep / 2, -D / 2 - T / 2, 0.05));
 for (const s of [-1, 1]) { const p = block(D, deep, T, plank(3 + s), s * (W / 2 + T / 2), RIM - deep / 2 - 0.005, 0, 0.05); p.rotation.y = Math.PI / 2; scene.add(p); }
@@ -108,19 +125,23 @@ const clock = { value: 0 };
   const m = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => { s.uniforms.clock = clock; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float clock; varying float vUp;').replace('#include <begin_vertex>', 'vec3 transformed = position; vUp = position.y; vec3 root = instanceMatrix[3].xyz; transformed.x += sin(clock * 1.4 + root.x * .6 + root.z * .4) * .09 * position.y * position.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(.28, 1.15, vUp);'); };
   const g = new THREE.InstancedMesh(blade, m, n), r = random(5), o = new THREE.Object3D(), c = new THREE.Color(); let i = 0;
-  while (i < n) { const x = (r() - 0.5) * (W + 13), z = (r() - 0.5) * (D + 13) - 0.6; if (Math.abs(x) < W / 2 + T + 0.03 && Math.abs(z) < D / 2 + T + 0.03) continue; o.position.set(x, -1, z); o.rotation.set((r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5); const k = 0.5 + r() * 0.62; o.scale.set(1 + r() * 0.5, k, 1); o.updateMatrix(); g.setMatrixAt(i, o.matrix); g.setColorAt(i++, c.setHSL(0.225 + r() * 0.06, 0.48 + r() * 0.16, 0.3 + r() * 0.13)); }
+  while (i < n) { const x = (r() - 0.5) * (W + 10), z = (r() - 0.5) * (D + 11) - 1.2; if (Math.abs(x) < W / 2 + T + 0.03 && Math.abs(z) < D / 2 + T + 0.03) continue; o.position.set(x, -1, z); o.rotation.set((r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5); const k = 0.5 + r() * 0.62; o.scale.set(1 + r() * 0.5, k, 1); o.updateMatrix(); g.setMatrixAt(i, o.matrix); g.setColorAt(i++, c.setHSL(0.225 + r() * 0.06, 0.48 + r() * 0.16, 0.3 + r() * 0.13)); }
   g.receiveShadow = true; g.frustumCulled = false; scene.add(g);
 }
 
 /* ------------------------------------------------------------------ toys */
-const spot = TALL
-  ? { turtle: [-1.3, -4.05], slowSign: [-1.4, -5.9], board: [1.6, 0.2], alarmSign: [1.6, -1.62], fartSign: [1.5, -5.35], cushion: [1.35, -4.15], wagon: [-1.6, 0.2], fitSign: [-1.5, -1.45], cat: [-1.5, 3.65], sunSign: [-1.5, 2.35], pizza: [1.6, 2.95], fairSign: [1.55, 1.8], sushi: [0.15, 6.7], sushiSign: [0.15, 5.55], castle: [0.1, -6.9], bucket: [-2.35, -7.05], ball: [2.4, -7.0], hide: [[0.1, 1.6], [0.1, -0.45], [0.1, -2.35], [2.45, -0.9], [-2.5, -0.8]] }
-  : { turtle: [-6.7, 0.45], slowSign: [-6.55, -1.5], board: [7.0, 0.5], alarmSign: [6.75, -1.45], fartSign: [-4.33, -1.6], cushion: [-4.65, -0.4], wagon: [4.75, 0.35], fitSign: [4.5, -1.55], cat: [-2.3, 0.35], sunSign: [-2.12, -1.55], pizza: [0.2, 0.3], fairSign: [0.09, -1.6], sushi: [2.35, 0.45], sushiSign: [2.35, -1.55], castle: [-7.6, -2.35], bucket: [-7.55, 1.95], ball: [7.7, 2.3], hide: [[-4.2, 1.85], [-5.8, 2.4], [5.7, 2.3], [3.8, 2.35], [-2.4, 2.3]] };
-mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.cat, 0.95, 0.1], [...spot.sunSign, 0.45, 0.13], [...spot.pizza, 1.0, 0.1], [...spot.fairSign, 0.45, 0.13], [...spot.sushi, 0.95, 0.1], [...spot.sushiSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
+const spot = {}, open = -D / 2 + rows * ROW; // everything in front of this line is free sand
+GAMES.forEach(([post, thing], n) => {
+  const row = Math.floor(n / across), many = Math.min(across, GAMES.length - row * across), gap = Math.min(3.7, (W - 0.3) / across), x = (n % across - (many - 1) / 2) * gap, z = -D / 2 + 0.85 + row * ROW;
+  spot[post] = [x, z]; spot[thing] = [x, z + 1.6];
+});
+const free = (x, t) => [x * (W / 2 - 0.9), open + 0.5 + t * (D / 2 - open - 1.3)]; // x from -1 to 1, t from the games (0) to the front (1)
+Object.assign(spot, { castle: free(0.9, 0.42), bucket: free(-0.93, 0.93), ball: free(0.94, 0.95), hide: [free(-0.52, 0.62), free(0.12, 0.9), free(0.52, 0.72), free(-0.2, 0.3), free(-0.85, 0.2)] });
+mounds = [...GAMES.flatMap(([post, thing]) => [[...spot[post], 0.45, 0.13], [...spot[thing], 1.0, 0.11]]), [...spot.castle, 0.9, 0.18], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
-{ const rake = (x0, z0, x1, z1, bend) => { for (let t = 0; t <= 1; t += 0.018) for (let k = -2; k <= 2; k++) dig(x0 + (x1 - x0) * t + k * 0.13, z0 + (z1 - z0) * t + Math.sin(t * 3.1) * bend + k * 0.05, 0.075, 0.022); };
-  if (TALL) rake(-2.4, -0.7, 0.3, -1.1, 0.3); else { rake(-0.6, 2.2, 1.9, 1.9, 0.25); rake(6.6, 2.6, 7.9, 1.0, -0.2); }
+{ const rake = (from, to, bend) => { const [x0, z0] = from, [x1, z1] = to, l = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / l, nz = (x1 - x0) / l; for (let t = 0; t <= 1; t += 0.05 / l) for (let k = -3; k <= 3; k++) { const off = k * 0.2 + Math.sin(t * 3.1) * bend; dig(x0 + (x1 - x0) * t + nx * off, z0 + (z1 - z0) * t + nz * off, 0.1, 0.03); } };
+  rake(free(-0.15, 0.66), free(0.38, 0.48), 0.5);
   active.time = 0.3; for (let i = 0; i < 8; i++) slump(0.04); upload(); }
 
 const links = [], loader = new GLTFLoader();
@@ -133,10 +154,10 @@ const put = (o, [x, z], scale, sink = 0, turn = 0) => { const g = new THREE.Grou
 
 function sign([x, z], draw, lean, base = '#efe3c8', dark = '#8a6a42', w = 2.5) {
   const g = new THREE.Group(), h = 0.78; g.add(block(0.17, 2.3, 0.09, plank(31), 0, 0, -0.07, 0.03));
-  const face = wood(33 + w, base, dark, 1024, Math.round(1024 * h / w)), c = face.image.getContext('2d'); draw(c, face.image.width, face.image.height); face.needsUpdate = true;
+  const face = wood(33 + w, base, dark, 1024, Math.round(1024 * h / w)), c = face.image.getContext('2d'); try { draw(c, face.image.width, face.image.height); } catch { /* the logo didn't load: a blank sign beats no sandbox */ } face.needsUpdate = true;
   const board = block(w, h, 0.09, new THREE.MeshStandardMaterial({ map: face, roughness: 0.7 }), 0, 0.92, 0, 0.04); g.add(board);
   for (const s of [-1, 1]) { const n = drum(0.026, 0.02, mats.tin, 0, 0.92 + s * 0.24, 0.05, 12); n.rotation.x = Math.PI / 2; g.add(n); }
-  g.position.set(x, at(x, z) + 0.42, z); g.rotation.set(-0.16, lean * 0.6, lean); scene.add(g); return g;
+  g.position.set(x, at(x, z) + 0.08, z); g.rotation.set(-0.42, lean * 0.6, lean); scene.add(g); return g;
 }
 function alarmBoard() {
   const g = new THREE.Group(), w = 2.3, d = 1.6;
@@ -280,7 +301,7 @@ async function build() {
   const [turtle, castle, bucket, ball, chest, star, clam, crab, cat] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab', 'cat'].map(toy));
   const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; const sol = new Image(); sol.src = '/img/sunspot-logo.webp'; const fair = new Image(); fair.src = '/img/fair-share-logo.webp'; const oma = new Image(); oma.src = '/img/omakas-yay-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode(), sol.decode(), fair.decode(), oma.decode()]).catch(() => {});
   const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.0 : 0.96, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
-  const wide = TALL ? 2.5 : 2.08, s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a', wide);
+  const wide = 2.35, s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a', wide);
   const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04, undefined, undefined, wide);
   const s3 = sign(spot.fartSign, (c, w, h) => { const k = Math.min(w * 0.88 / who.width, h * 0.74 / who.height); c.drawImage(who, (w - who.width * k) / 2, (h - who.height * k) / 2, who.width * k, who.height * k); }, 0.02, '#4a3460', '#1c1227', wide);
   const s4 = sign(spot.fitSign, (c, w, h) => { const k = Math.min(w * 0.88 / fit.width, h * 0.84 / fit.height); c.drawImage(fit, (w - fit.width * k) / 2, (h - fit.height * k) / 2, fit.width * k, fit.height * k); }, -0.025, '#e8702a', '#8a3410', wide);
@@ -308,7 +329,7 @@ async function build() {
     const press = (bag.userData.press = (bag.userData.press ?? 0) + ((go ? 1 : 0) - (bag.userData.press ?? 0)) * Math.min(1, dt * 10)), shake = go ? Math.sin(s * 95) * 0.03 : 0; bag.scale.set(0.92 * (1 + press * 0.06 + shake), 0.92 * (1 - press * 0.42 - shake), 0.92 * (1 + press * 0.04)); bag.rotation.y = shake * 0.6;
   });
   put(castle, spot.castle, 1.3, 0.05, TALL ? -0.12 : 0.25).traverse((o) => { if (o.isMesh && o.material.color.getHex() === new THREE.Color('#EFC77E').getHex()) o.material.color.set('#d9b078'); });
-  put(bucket, spot.bucket, 1.35, 0.07, 0.5); const bl = put(ball, spot.ball, 0.85, 0.08, 0.4);
+  put(bucket, spot.bucket, 1.35, 0.07, 0.5); if (D / 2 - open > 5) put(ball, spot.ball, 0.85, 0.08, 0.4); // no room beside the castle on a short screen
   beat.push((s) => { const on = calm ? 0.6 : (s % 1.5) < 0.75 ? 1 : 0; a.userData.lamp.material.emissiveIntensity = 0.15 + on * 3.2; a.userData.glow.intensity = on * 5; });
 
   links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver, sleeper, eater, chef);
@@ -323,16 +344,12 @@ async function build() {
 }
 
 /* --------------------------------------------------------------- camera */
-const look = new THREE.Vector3(0, TALL ? 0 : 0.1, 0), dir = new THREE.Vector3(0, TALL ? 1.6 : 1.02, 1).normalize(), drift = new THREE.Vector2(), want = new THREE.Vector2(); let dist = 20;
+const drift = new THREE.Vector2(), want = new THREE.Vector2(), shape = innerWidth / innerHeight; let dist = 20, turned = 0;
 function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  const v = new THREE.Vector3(), reach = [[-1, -1], [1, -1], [-1, 1], [1, 1]].flatMap(([x, z]) => [[x * (W / 2 + T), RIM, z * (D / 2 + T)], [x * (W / 2 + T), z > 0 ? -0.35 : 1.6, z * (D / 2 + T)]]);
-  const top = 1 - 2 * (TALL ? 118 : 84) / h, low = -1 + 2 * (TALL ? 100 : 74) / h;
-  for (dist = 8; dist < 60; dist += 0.2) { let ok = true, hi = -9, lo = 9; place(0, 0); for (const p of reach) { v.set(...p).project(camera); if (Math.abs(v.x) > 0.985) ok = false; hi = Math.max(hi, v.y); lo = Math.min(lo, v.y); } if (ok && hi - lo < top - low) { shift = (top + low) / 2 - (hi + lo) / 2; break; } } scene.fog.near = dist + 3; scene.fog.far = dist + 26;
-  camera.setViewOffset(w, h, 0, shift * h / 2, w, h); place(0, 0); track();
+  const w = innerWidth, h = innerHeight; let shift; renderer.setSize(w, h, false); [dist, shift] = fit(W, D); scene.fog.near = dist + 5; scene.fog.far = dist + 32;
+  camera.setViewOffset(w, h, 0, shift * h / 2, w, h); place(0, 0, dist); track();
+  clearTimeout(turned); if (Math.abs(Math.log(w / h / shape)) > 0.35) turned = setTimeout(() => location.reload(), 500); // turned the phone: build a box for the new shape
 }
-let shift = 0;
-function place(x, y) { camera.position.copy(dir).multiplyScalar(dist).add(look); camera.position.x += x; camera.position.y += y; camera.lookAt(look); camera.updateMatrixWorld(); }
 /** Keeps the real links sitting on top of their toys. */
 const box3 = new THREE.Box3(), corner = new THREE.Vector3();
 function track() {
@@ -369,7 +386,7 @@ function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; seconds += dt; if (!calm) clock.value = seconds;
   slump(dt); uncover(dt); for (const f of beat) f(seconds, dt);
   for (const l of links) { l.hop += ((l.on ? 1 : 0) - l.hop) * Math.min(1, dt * 9); l.move.position.y = l.y + l.hop * (0.12 + (calm ? 0 : Math.sin(seconds * 7) * 0.03)); }
-  if (!calm) { drift.lerp(want, Math.min(1, dt * 2.5)); place(drift.x * 0.9, -drift.y * 0.5); sun.position.x = -13 + Math.sin(seconds * 0.5) * 0.12; }
+  if (!calm) { drift.lerp(want, Math.min(1, dt * 2.5)); place(drift.x * 0.9, -drift.y * 0.5, dist); sun.position.x = -13 * far + Math.sin(seconds * 0.5) * 0.12; }
   renderer.render(scene, camera);
 }
 addEventListener('resize', () => { if (links.length) resize(); });
