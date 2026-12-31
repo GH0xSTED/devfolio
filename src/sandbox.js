@@ -5,7 +5,7 @@ import { makeRenderer, reflections, wood, paint, random, block, drum, mesh, resi
 
 const canvas = document.getElementById('scene'), say = document.getElementById('found');
 const TALL = innerWidth / innerHeight < 0.85;
-const W = TALL ? 6.3 : 14.8, D = TALL ? 12.4 : 6.4; // inside of the box
+const W = TALL ? 6.3 : 17, D = TALL ? 15.6 : 6.4; // inside of the box
 const RIM = 0.42;
 
 /* ------------------------------------------------------------------ sand */
@@ -60,7 +60,7 @@ const leaves = paint(1024, 1024, (c, w) => {
   const r = random(21); c.fillStyle = '#fff'; c.fillRect(0, 0, w, w); c.filter = 'blur(7px)';
   for (let b = 0; b < 15; b++) { const x = r() * w, y = r() < 0.72 ? r() * w * 0.4 : r() * w; for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(62,74,92,${0.4 + r() * 0.35})`; c.beginPath(); c.ellipse(x + (r() - 0.5) * 210, y + (r() - 0.5) * 150, 10 + r() * 20, 5 + r() * 9, r() * 6, 0, 7); c.fill(); } }
 });
-const sun = new THREE.SpotLight('#ffe0b0', 3000, 0, TALL ? 0.5 : 0.48, 0.5, 2); sun.position.set(-13, 14, 5); sun.target.position.set(0, 0, 0); sun.map = leaves;
+const sun = new THREE.SpotLight('#ffe0b0', 3000, 0, TALL ? 0.56 : 0.54, 0.5, 2); sun.position.set(-13, 14, 5); sun.target.position.set(0, 0, 0); sun.map = leaves;
 sun.castShadow = true; sun.shadow.mapSize.set(small ? 1536 : 2560, small ? 1536 : 2560); sun.shadow.camera.near = 8; sun.shadow.camera.far = 34; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
 scene.add(sun, sun.target);
 
@@ -114,13 +114,13 @@ const clock = { value: 0 };
 
 /* ------------------------------------------------------------------ toys */
 const spot = TALL
-  ? { turtle: [-1.3, -2.45], slowSign: [-1.4, -4.3], board: [1.6, 1.8], alarmSign: [1.6, -0.02], fartSign: [1.5, -3.75], cushion: [1.35, -2.55], wagon: [-1.6, 1.8], fitSign: [-1.5, 0.15], cat: [-1.5, 5.25], sunSign: [-1.5, 3.95], pizza: [1.6, 4.55], fairSign: [1.55, 3.4], castle: [0.1, -5.3], bucket: [-2.35, -5.45], ball: [2.4, -5.4], hide: [[0.1, 3.2], [0.1, 1.15], [0.1, -0.75], [2.45, 0.7], [-2.5, 0.8]] }
-  : { turtle: [-5.6, 0.45], slowSign: [-5.45, -1.5], board: [5.9, 0.5], alarmSign: [5.65, -1.45], fartSign: [-3.23, -1.6], cushion: [-3.55, -0.4], wagon: [3.5, 0.3], fitSign: [3.4, -1.55], cat: [-1.2, 0.35], sunSign: [-1.02, -1.55], pizza: [1.3, 0.3], fairSign: [1.19, -1.6], castle: [-6.5, -2.35], bucket: [-6.45, 1.95], ball: [6.6, 2.3], hide: [[-3.1, 1.85], [-4.7, 2.4], [4.6, 2.3], [2.7, 2.35], [-1.3, 2.3]] };
-mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.cat, 0.95, 0.1], [...spot.sunSign, 0.45, 0.13], [...spot.pizza, 1.0, 0.1], [...spot.fairSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
+  ? { turtle: [-1.3, -4.05], slowSign: [-1.4, -5.9], board: [1.6, 0.2], alarmSign: [1.6, -1.62], fartSign: [1.5, -5.35], cushion: [1.35, -4.15], wagon: [-1.6, 0.2], fitSign: [-1.5, -1.45], cat: [-1.5, 3.65], sunSign: [-1.5, 2.35], pizza: [1.6, 2.95], fairSign: [1.55, 1.8], sushi: [0.15, 6.7], sushiSign: [0.15, 5.55], castle: [0.1, -6.9], bucket: [-2.35, -7.05], ball: [2.4, -7.0], hide: [[0.1, 1.6], [0.1, -0.45], [0.1, -2.35], [2.45, -0.9], [-2.5, -0.8]] }
+  : { turtle: [-6.7, 0.45], slowSign: [-6.55, -1.5], board: [7.0, 0.5], alarmSign: [6.75, -1.45], fartSign: [-4.33, -1.6], cushion: [-4.65, -0.4], wagon: [4.75, 0.35], fitSign: [4.5, -1.55], cat: [-2.3, 0.35], sunSign: [-2.12, -1.55], pizza: [0.2, 0.3], fairSign: [0.09, -1.6], sushi: [2.35, 0.45], sushiSign: [2.35, -1.55], castle: [-7.6, -2.35], bucket: [-7.55, 1.95], ball: [7.7, 2.3], hide: [[-4.2, 1.85], [-5.8, 2.4], [5.7, 2.3], [3.8, 2.35], [-2.4, 2.3]] };
+mounds = [[...spot.turtle, 1.15, 0.12], [...spot.board, 1.0, 0.16], [...spot.castle, 0.9, 0.18], [...spot.cushion, 0.9, 0.08], [...spot.fartSign, 0.45, 0.13], [...spot.wagon, 1.0, 0.1], [...spot.fitSign, 0.45, 0.13], [...spot.cat, 0.95, 0.1], [...spot.sunSign, 0.45, 0.13], [...spot.pizza, 1.0, 0.1], [...spot.fairSign, 0.45, 0.13], [...spot.sushi, 0.95, 0.1], [...spot.sushiSign, 0.45, 0.13], [...spot.slowSign, 0.45, 0.13], [...spot.alarmSign, 0.45, 0.13], [...spot.bucket, 0.6, 0.06], ...spot.hide.map((p) => [...p, 0.6, 0.07])];
 smooth(); upload();
 // Someone was here before you.
 { const rake = (x0, z0, x1, z1, bend) => { for (let t = 0; t <= 1; t += 0.018) for (let k = -2; k <= 2; k++) dig(x0 + (x1 - x0) * t + k * 0.13, z0 + (z1 - z0) * t + Math.sin(t * 3.1) * bend + k * 0.05, 0.075, 0.022); };
-  if (TALL) rake(-2.4, 0.9, 0.3, 0.5, 0.3); else { rake(-0.6, 2.2, 1.9, 1.9, 0.25); rake(5.5, 2.6, 6.8, 1.0, -0.2); }
+  if (TALL) rake(-2.4, -0.7, 0.3, -1.1, 0.3); else { rake(-0.6, 2.2, 1.9, 1.9, 0.25); rake(6.6, 2.6, 7.9, 1.0, -0.2); }
   active.time = 0.3; for (let i = 0; i < 8; i++) slump(0.04); upload(); }
 
 const links = [], loader = new GLTFLoader();
@@ -249,6 +249,28 @@ function pizza() {
   g.userData.pull(0.35); return g;
 }
 
+/** Omakas-yay!'s tuna nigiri on its wooden stand. lift(0) rests, lift(1) is on its way to someone's mouth. */
+function nigiri() {
+  const g = new THREE.Group(), cedar = new THREE.MeshStandardMaterial({ map: wood(71, '#d9a566', '#9a6430', 1024, 512), roughness: 0.65 }), bite = new THREE.Group(), r = random(17);
+  g.add(block(2.3, 0.13, 1.25, cedar, 0, 0.29, 0, 0.04)); for (const x of [-0.7, 0.7]) g.add(block(0.16, 0.24, 1.1, cedar, x, 0.12, 0, 0.03));
+  const tuna = paint(1024, 512, (c, w, h) => {
+    c.fillStyle = '#c3202b'; c.fillRect(0, 0, w, h); c.filter = 'blur(10px)'; for (let i = 0; i < 60; i++) { c.fillStyle = i % 2 ? '#a5121f' : '#d83a3e'; c.globalAlpha = 0.35; c.beginPath(); c.ellipse(r() * w, r() * h, 30 + r() * 70, 14 + r() * 26, 0.9, 0, 7); c.fill(); }
+    c.globalAlpha = 0.92; c.strokeStyle = '#f6b7a4'; c.lineCap = 'round'; c.filter = 'blur(1.5px)'; for (let i = -1; i < 9; i++) { c.lineWidth = 9 + r() * 7; c.beginPath(); const x = i * 135 + r() * 20; c.moveTo(x, h + 20); c.bezierCurveTo(x + 40, h * 0.7, x + 90, h * 0.3, x + 170, -20); c.stroke(); }
+  });
+  const long = new THREE.BoxGeometry(1.86, 0.2, 0.86, 40, 4, 20), q = long.attributes.position, t = long.attributes.uv;
+  for (let i = 0; i < q.count; i++) { let x = q.getX(i), y = q.getY(i), z = q.getZ(i); const e = 0.09, cx = Math.max(-0.93 + e, Math.min(0.93 - e, x)), cy = Math.max(-0.1 + e, Math.min(0.1 - e, y)), cz = Math.max(-0.43 + e, Math.min(0.43 - e, z)), l = Math.hypot(x - cx, y - cy, z - cz) || 1; x = cx + (x - cx) / l * e; y = cy + (y - cy) / l * e; z = cz + (z - cz) / l * e; t.setXY(i, x / 1.86 + 0.5, z / 0.86 + 0.5 + y * 0.4); q.setXYZ(i, x, y - 0.36 * x * x - 0.42 * z * z, z); }
+  long.computeVertexNormals(); const fish = mesh(long, new THREE.MeshPhysicalMaterial({ map: tuna, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.18 }), 0, 0.62, 0); bite.add(fish);
+  const grain = new THREE.SphereGeometry(1, 8, 6).scale(0.082, 0.036, 0.036), rice = new THREE.InstancedMesh(grain, new THREE.MeshPhysicalMaterial({ color: '#fbf6ea', roughness: 0.35, clearcoat: 0.4 }), 620), M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < 620; i++) { const y = 1 - 2 * (i + 0.5) / 620, w = Math.sqrt(1 - y * y), a = i * 2.39996, v = [Math.cos(a) * w, y, Math.sin(a) * w], l = v.reduce((n, k) => n + Math.abs(k) ** 3.2, 0) ** (1 / 3.2), k = (0.94 + r() * 0.1) / l; P.set(v[0] * k * 0.7, 0.3 + v[1] * k * 0.26, v[2] * k * 0.34); rice.setMatrixAt(i, M.compose(P, Q.setFromEuler(E.set(r() * 6, r() * 6, r() * 6)), one)); }
+  rice.castShadow = rice.receiveShadow = true; bite.add(rice, block(1.24, 0.44, 0.56, mats.std('#efe8d8', 0.8), 0, 0.3, 0, 0.12)); bite.position.y = 0.355; g.add(bite);
+  const lacquer = new THREE.MeshPhysicalMaterial({ color: '#1c2f5c', roughness: 0.25, clearcoat: 1 }), sticks = [-1, 1].map((side) => { const o = new THREE.Group(); o.add(drum(0.026, 1.95, lacquer, 0, 0.975, 0, 16, 0.055), drum(0.0555, 0.12, mats.std('#d9a441', 0.3), 0, 1.7, 0, 16, 0.057)); o.userData.side = side; g.add(o); return o; });
+  g.userData.lift = (k, s = 0) => {
+    bite.position.y = 0.355 + k * 0.42; bite.rotation.set(0, 0, k * 0.1 + Math.sin(s * 9) * 0.02 * k); // from behind and to the right, one stick on each side of the fish
+    for (const o of sticks) { o.position.set(0.12, 0.72 + k * 0.42 + (1 - k) * 0.16, o.userData.side * (0.43 + (1 - k) * 0.14)); o.rotation.set(-o.userData.side * 0.1, 0, -0.95 + k * 0.08); }
+  };
+  g.userData.lift(0); return g;
+}
+
 const hidden = [], beat = [];
 async function build() {
   await Promise.all([document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`600 40px ${FONT}`)]).catch(() => {});
@@ -256,7 +278,7 @@ async function build() {
   const lw = Math.min(long * 0.62, 5.4), lettering = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw * 220 / 2048), new THREE.MeshStandardMaterial({ map: name, transparent: true, roughness: 0.8, emissive: '#fff4dc', emissiveMap: name, emissiveIntensity: 0.28 })); lettering.position.set(0, RIM - 0.4, D / 2 + T + 0.004); lettering.receiveShadow = true; scene.add(lettering);
 
   const [turtle, castle, bucket, ball, chest, star, clam, crab, cat] = await Promise.all(['turtle', 'castle', 'bucket', 'ball', 'chest', 'starfish', 'clam', 'crab', 'cat'].map(toy));
-  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; const sol = new Image(); sol.src = '/img/sunspot-logo.webp'; const fair = new Image(); fair.src = '/img/fair-share-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode(), sol.decode(), fair.decode()]).catch(() => {});
+  const logo = new Image(); logo.src = '/img/slowdoku-logo.webp'; const who = new Image(); who.src = '/img/who-farted-logo.webp'; const fit = new Image(); fit.src = '/img/it-will-fit-logo.webp'; const sol = new Image(); sol.src = '/img/sunspot-logo.webp'; const fair = new Image(); fair.src = '/img/fair-share-logo.webp'; const oma = new Image(); oma.src = '/img/omakas-yay-logo.webp'; await Promise.all([logo.decode(), who.decode(), fit.decode(), sol.decode(), fair.decode(), oma.decode()]).catch(() => {});
   const t = put(turtle, spot.turtle, 0.66, 0.06, 0.22), a = alarmBoard(), b = put(a, spot.board, TALL ? 1.0 : 0.96, -0.12, -0.26); a.rotation.set(0.42, 0, 0.1);
   const wide = TALL ? 2.5 : 2.08, s1 = sign(spot.slowSign, (c, w, h) => c.drawImage(logo, w * 0.07, h / 2 - w * 0.86 * 0.142 / 2, w * 0.86, w * 0.86 * 0.142), 0.035, '#0f6472', '#06323a', wide);
   const s2 = sign(spot.alarmSign, (c, w, h) => { c.fillStyle = '#b3261c'; c.font = `800 ${h * 0.5}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ALARM SIMULATOR', w / 2, h * 0.54, w * 0.9); }, -0.04, undefined, undefined, wide);
@@ -266,6 +288,9 @@ async function build() {
   const s6 = sign(spot.fairSign, (c, w, h) => { const k = Math.min(w * 0.88 / fair.width, h * 0.8 / fair.height); c.drawImage(fair, (w - fair.width * k) / 2, (h - fair.height * k) / 2, fair.width * k, fair.height * k); }, -0.03, '#f7d774', '#b07a1c', wide);
   const pie = pizza(), dish = put(pie, spot.pizza, TALL ? 0.86 : 0.82, -0.2, 0.12), eater = { el: document.getElementById('go-fair'), parts: [dish, s6], move: dish }; pie.rotation.x = 0.4;
   let tug = 0.35; beat.push((s, dt) => { if (calm) return; const goal = eater.on ? 1 : 0.35 + Math.max(0, Math.sin(s * 0.9)) ** 3 * 0.45; tug += (goal - tug) * Math.min(1, dt * 6); pie.userData.pull(tug); }); // a slow tug, and a proper one when you reach for it
+  const s7 = sign(spot.sushiSign, (c, w, h) => { const k = Math.min(w * 0.88 / oma.width, h * 0.72 / oma.height); c.drawImage(oma, (w - oma.width * k) / 2, (h - oma.height * k) / 2, oma.width * k, oma.height * k); }, 0.025, '#24447c', '#0e1d3c', wide);
+  const roll = nigiri(), tray = put(roll, spot.sushi, TALL ? 0.92 : 0.8, -0.12, TALL ? -0.16 : 0.42), chef = { el: document.getElementById('go-omakase'), parts: [tray, s7], move: tray }; roll.rotation.x = 0.3;
+  let bite = 0; beat.push((s, dt) => { if (calm) return; const goal = chef.on ? 1 : Math.max(0, Math.sin(s * 0.75 + 2)) ** 4 * 0.35; bite += (goal - bite) * Math.min(1, dt * 6); roll.userData.lift(bite, s); }); // the chopsticks can't wait
   const nap = put(cat, spot.cat, 1.65, 0.05, 0.08), sleeper = { el: document.getElementById('go-sunspot'), parts: [nap, s5], move: nap }, wag = cat.getObjectByName('tail');
   beat.push((s) => { if (calm) return; const b = Math.sin(s * 1.6) * 0.022; cat.scale.set(1.65 * (1 - b * 0.4), 1.65 * (1 + b), 1.65); if (wag) wag.rotation.y = Math.sin(s * (sleeper.on ? 5 : 1.3)) * (sleeper.on ? 0.3 : 0.14); }); // fast asleep; the tail isn't
   const car = wagon(), ride = put(car, spot.wagon, 0.84, 0.06, TALL ? -0.22 : -0.16), driver = { el: document.getElementById('go-fit'), parts: [ride, s4], move: ride };
@@ -286,7 +311,7 @@ async function build() {
   put(bucket, spot.bucket, 1.35, 0.07, 0.5); const bl = put(ball, spot.ball, 0.85, 0.08, 0.4);
   beat.push((s) => { const on = calm ? 0.6 : (s % 1.5) < 0.75 ? 1 : 0; a.userData.lamp.material.emissiveIntensity = 0.15 + on * 3.2; a.userData.glow.intensity = on * 5; });
 
-  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver, sleeper, eater);
+  links.push({ el: document.getElementById('go-slowdoku'), parts: [t, s1], move: t }, { el: document.getElementById('go-alarm'), parts: [b, s2], move: b }, farter, driver, sleeper, eater, chef);
   for (const l of links) { l.y = l.move.position.y; l.hop = 0; for (const e of ['pointerenter', 'focus']) l.el.addEventListener(e, () => { l.on = true; }); for (const e of ['pointerleave', 'blur']) l.el.addEventListener(e, () => { l.on = false; }); }
 
   [[duck(), 0.72, 'a rubber duck'], [star, 0.62, 'a starfish'], [crab, 0.24, 'a crab'], [chest, 0.95, 'a treasure chest'], [clam, 0.6, 'a clam with a pearl']].forEach(([o, k, label], i) => {
